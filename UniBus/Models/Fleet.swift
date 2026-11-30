@@ -35,3 +35,4 @@ struct Fleet: Identifiable, Hashable
     var pickupStop: UUID?;
     var status: Status;
 }
+
