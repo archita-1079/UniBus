@@ -27,12 +27,15 @@ struct CButton: View
     
     let action: () -> Void;
     
-    init(text: String, type: CButtonType, action: @escaping() -> Void, icon: String? = nil)
+    private var fullWidth: Bool;
+    
+    init(text: String, type: CButtonType, action: @escaping() -> Void, icon: String? = nil, fullWidth: Bool = true)
     {
-        self.text = text
-        self.type = type
-        self.action = action
-        self.icon = icon
+        self.text = text;
+        self.type = type;
+        self.action = action;
+        self.icon = icon;
+        self.fullWidth = fullWidth;
     }
     
     private var backgroundColor: Color
@@ -90,7 +93,8 @@ struct CButton: View
                 {
                     if let icon = self.icon
                     {
-                        Image(systemName: icon);
+                        Image(systemName: icon)
+                            .bold();
                     }
                     Text(self.text)
                         .font(AppFont.headline);
@@ -99,7 +103,7 @@ struct CButton: View
             .disabled(self.isLoading)
             .tint(AppColor.surface)
             .padding(Spacing.lg)
-            .frame(maxWidth: .infinity)
+            .frame(maxWidth: self.fullWidth ? .infinity : nil)
             .foregroundStyle(self.foregroundColor)
             .background(self.backgroundColor)
             .cornerRadius(Radius.lg);

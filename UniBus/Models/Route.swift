@@ -6,15 +6,22 @@
 //
 
 import Foundation
+import CoreLocation
 
-struct PickupStop
+struct PickupStop: Identifiable, Hashable
 {
+    let id: UUID
     var name: String;
     var latitude: Double;
     var longitude: Double;
+    
+    var coordinate: CLLocationCoordinate2D?
+    {
+        return CLLocationCoordinate2D(latitude: latitude, longitude: longitude)
+    }
 }
 
-struct Route: Identifiable
+struct Route: Identifiable, Hashable
 {
     let id: UUID;
     let universityId: UUID;

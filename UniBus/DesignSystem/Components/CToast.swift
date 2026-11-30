@@ -10,10 +10,9 @@ import SwiftUI
 enum CToastType
 {
     case primary;
-    case secondary;
+    case success;
     case danger;
-    case accent;
-    case text;
+    case warning;
 }
 
 struct CToast: View
@@ -40,14 +39,12 @@ struct CToast: View
         {
         case .primary:
             return AppColor.primary;
-        case .secondary:
-            return AppColor.primaryTint;
+        case .success:
+            return AppColor.success;
         case .danger:
-            return AppColor.dangerTint;
-        case .accent:
+            return AppColor.danger;
+        case .warning:
             return AppColor.accent;
-        case .text:
-            return Color.clear;
         }
     }
     
@@ -57,33 +54,42 @@ struct CToast: View
         {
         case .primary:
             return AppColor.surface;
-        case .secondary:
-            return AppColor.primary;
+        case .success:
+            return AppColor.surface;
         case .danger:
-            return AppColor.danger;
-        case .accent:
-            return AppColor.navy;
-        case .text:
-            return AppColor.primary;
+            return AppColor.surface;
+        case .warning:
+            return AppColor.textPrimary;
         }
     }
     
     //icon and undo action
-    ///have to change to see which goes better in contrast
     private var actionColor: Color
     {
         switch(self.type)
         {
         case .primary:
             return AppColor.accent;
-        case .secondary:
-            return AppColor.primary;
+        case .success:
+            return AppColor.warningTint;
         case .danger:
-            return AppColor.danger;
-        case .accent:
+            return AppColor.dangerTint;
+        case .warning:
+            return AppColor.textPrimary;
+        }
+    }
+    private var iconColor: Color
+    {
+        switch(self.type)
+        {
+        case .primary:
+            return AppColor.textPrimary;
+        case .success:
+            return AppColor.textPrimary;
+        case .danger:
+            return AppColor.textPrimary;
+        case .warning:
             return AppColor.surface;
-        case .text:
-            return AppColor.primary;
         }
     }
     
@@ -100,6 +106,7 @@ struct CToast: View
                     .overlay
                     {
                         Image(systemName: icon)
+                            .foregroundColor(iconColor)
                     }
             }
             

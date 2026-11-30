@@ -18,7 +18,10 @@ struct University: Identifiable, Codable
     let id: UUID;
     
     let name: String;
-    let emailDomains: [String]; /// [ geu.ac.in, gehu.ac.in ]
-    let departureTimings: [Time]; /// 24-hour format i.e. [8:00, 14:00]
-    let pickupStops: [String];
+    var emailDomains: [String]; /// [ geu.ac.in, gehu.ac.in ]
+    var departureTimings: [Time]; /// 24-hour format i.e. [8:00, 14:00]
+    var pickupStops: [String];
+    
+    let managers: [UUID]
+    
 }

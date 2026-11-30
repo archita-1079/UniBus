@@ -5,6 +5,7 @@ struct CTextField: View {
     private let title: String;
     private let placeholder: String;
     private let isSecure: Bool;
+    private let keyboardType: UIKeyboardType;
     
     @Binding
     private var text: String;
@@ -32,12 +33,14 @@ struct CTextField: View {
         placeholder: String,
         isSecure: Bool,
         text: Binding<String>,
+        keyboardType: UIKeyboardType = .default,
         icon: String? = nil
     ) {
         self.title = title;
         self.placeholder = placeholder;
         self.isSecure = isSecure;
         self._text = text;
+        self.keyboardType = keyboardType;
         self.icon = icon;
     }
     
@@ -64,7 +67,9 @@ struct CTextField: View {
                     .font(AppFont.body)
                     .keyboardType(.default)
                     .autocorrectionDisabled()
-                    .focused(self.$isFocused);
+                    .focused(self.$isFocused)
+                    .textInputAutocapitalization(.never)
+                    .autocorrectionDisabled();
             }
             .padding(Spacing.lg)
             .overlay(

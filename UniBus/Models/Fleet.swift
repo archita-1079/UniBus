@@ -7,12 +7,14 @@
 
 import Foundation
 
-struct Driver: Identifiable
+struct Driver: Identifiable, Hashable
 {
     let id: UUID;
     let universityId: UUID;
     
     var name: String;
+    var phone: String
+    var isActive: Bool
 }
 
 enum Status
@@ -21,7 +23,7 @@ enum Status
     case service;
 }
 
-struct Fleet: Identifiable
+struct Fleet: Identifiable, Hashable
 {
     let id: UUID;
     let universityId: UUID;
