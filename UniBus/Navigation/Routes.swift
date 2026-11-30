@@ -7,8 +7,6 @@
 
 enum AuthRoute: Hashable
 {
-    case startscreen;
-    
     /// Student auth screens
     case studentsignin;
     case studentotp(email: String);

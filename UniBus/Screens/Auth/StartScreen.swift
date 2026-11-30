@@ -9,53 +9,82 @@ import SwiftUI
 
 struct StartScreen: View
 {
+    @State
+    private var router = Router<AuthRoute>();
     
     var body: some View
     {
-        VStack
+        NavigationStack(path: self.$router.path)
         {
-            ZStack(alignment: .bottomLeading){
-                
-                GeometryReader{
-                    geometry in
-                    let screenWidth = geometry.size.width
-                    Color(AppColor.primary)
-                        .ignoresSafeArea()
-                        .overlay{
-                            Circle()
-                                .fill(AppColor.accent)
-                                .frame(width: 380)
-                                .offset(x: screenWidth / 2, y: -screenWidth )
-                        }
-                        .overlay{
-                            Circle()
-                                .fill(AppColor.primaryTint.opacity(0.2))
-                                .frame(width: 240)
-                                .offset(x: -screenWidth / 2, y: screenWidth / 3 )
-                        }
-                }
-                
-                VStack(alignment: .leading, spacing: Spacing.lg){
-                    VStack(alignment: .leading){
-                        Text("Your Campus")
-                        Text("Your Bus")
-                        Text("No GuessWork.")
-                            .foregroundColor(AppColor.accent)
+            VStack
+            {
+                ZStack(alignment: .bottomLeading){
+                    GeometryReader{
+                        geometry in
+                        let screenWidth = geometry.size.width
+                        Color(AppColor.primary)
+                            .ignoresSafeArea()
+                            .overlay{
+                                Circle()
+                                    .fill(AppColor.accent)
+                                    .frame(width: 380)
+                                    .offset(x: screenWidth / 2, y: -screenWidth )
+                            }
+                            .overlay{
+                                Circle()
+                                    .fill(AppColor.primaryTint.opacity(0.2))
+                                    .frame(width: 240)
+                                    .offset(x: -screenWidth / 2, y: screenWidth / 3 )
+                            }
                     }
-                    .font(.system(size: 44, weight: .bold))
-                    .foregroundColor(AppColor.surface)
                     
-                    VStack{
-                        CButton(text: "Continue As Student",type: .accent, action: { () -> Void in  })
-                        CButton(text: "Continue As Manager", type: .secondary, action: { () -> Void in  })
+                    VStack(alignment: .leading, spacing: Spacing.lg){
+                        VStack(alignment: .leading){
+                            Text("Your Campus")
+                            Text("Your Bus")
+                            Text("No GuessWork.")
+                                .foregroundColor(AppColor.accent)
+                        }
+                        .font(.system(size: 44, weight: .bold))
+                        .foregroundColor(AppColor.surface)
+                        
+                        VStack{
+                            CButton(
+                                text: "Continue As Student",
+                                type: .accent,
+                                action: { self.router.push(.studentsignin) }
+                            );
+                            CButton(
+                                text: "Continue As Manager",
+                                type: .secondary,
+                                action: { self.router.push(.managersignin) }
+                            );
+                        }
                     }
+                    .padding(.horizontal, Spacing.xl);
                 }
-                .padding(.horizontal, Spacing.xl)
             }
+            .navigationDestination(for: AuthRoute.self, destination: destination);
         }
-        
-        
-        
+        .environment(router);
+    }
+    
+    @ViewBuilder
+    private func destination(for route: AuthRoute) -> some View
+    {
+        switch route
+        {
+        case .studentsignin:
+            StudentSignIn();
+        case .managersignin:
+            ManagerSignIn();
+        case .studentotp(let email):
+            StudentSignInOTP(email: email);
+        case .newpassword:
+            ManagerSetANewPassword();
+        default:
+            StartScreen();
+        }
     }
 }
 

@@ -9,6 +9,8 @@ import SwiftUI
 
 struct ManagerSignIn: View
 {
+    @Environment(Router<AuthRoute>.self) private var router;
+    
     @State
     private var email = "";
     @State
@@ -21,6 +23,8 @@ struct ManagerSignIn: View
         /// Authentication service call
         /// To be Implememted later
 
+        
+        router.push(.newpassword);
         
         /// Reset email and password
         self.email = "";
@@ -82,14 +86,11 @@ struct ManagerSignIn: View
             CButton(
                 text: "Sign in",
                 type: .primary,
-                action: { () -> Void in }
+                action: {
+                    self.signIn();
+                }
             );
         }
         .padding(Spacing.lg);
     }
-}
-
-#Preview
-{
-    ManagerSignIn();
 }
