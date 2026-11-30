@@ -111,3 +111,8 @@ struct CButton: View
     }
 }
 
+#Preview
+{
+    CButton(text: "Button", type: .primary, action: { () -> Void in }, icon: "lasso" )
+
+}
