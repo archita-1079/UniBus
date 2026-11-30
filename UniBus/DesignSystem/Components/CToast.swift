@@ -96,7 +96,7 @@ struct CToast: View
     var body: some View
     {
         
-        HStack(spacing: 12)
+        HStack(spacing: Spacing.md)
         {
             if let icon = self.icon
             {

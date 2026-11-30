@@ -33,6 +33,7 @@ enum Profile: Codable
 struct User: Identifiable, Codable
 {
     let id: UUID;
+    let routeCode:UUID;
     let university: UUID; // University id
     
     var name: String;
