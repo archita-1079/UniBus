@@ -14,6 +14,19 @@ struct ManagerSignIn: View
     @State
     private var password = "";
     
+    private func signIn() -> Void
+    {
+        /// Data validation
+        
+        /// Authentication service call
+        /// To be Implememted later
+
+        
+        /// Reset email and password
+        self.email = "";
+        self.password = "";
+    }
+    
     var body: some View
     {
         VStack(spacing: Spacing.lg)
@@ -35,6 +48,7 @@ struct ManagerSignIn: View
                 placeholder: "Email",
                 isSecure: false,
                 text: self.$email,
+                keyboardType: .emailAddress,
                 icon: "person"
             );
                 
