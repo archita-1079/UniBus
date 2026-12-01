@@ -180,15 +180,7 @@ struct StudentSignInOTP: View
                 type: .primary,
                 action: {
                     /// Directly going to onboarding: will change when backend implemented
-                    self.appState.beginSession(
-                        for: .init(
-                            id: UUID(),
-                            university: UUID(),
-                            name: "User",
-                            email: self.email,
-                            profile: .student(.init(timings: [[nil]]))
-                        )
-                    );
+                    
                     self.router.popToRoot();
                     self.router.push(.bustop);
                 }

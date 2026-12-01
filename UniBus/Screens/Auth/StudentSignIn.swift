@@ -33,8 +33,6 @@ struct StudentSignIn: View
     private mutating func getUniversity() -> Void
     {
         /// To be implemented: get university name according to the email provided
-        
-        self.university = University(id: UUID(), name: "Graphic Era University", emailDomains: ["geu.ac.in"], departureTimings: ["Hello"] as! [Time], pickupStops: ["Hello"], managers: [UUID()]);
     }
     
     var body: some View

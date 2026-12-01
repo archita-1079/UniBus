@@ -7,16 +7,22 @@
 
 import SwiftUI
 
+struct StopST: Identifiable, Equatable
+{
+    let id = UUID();
+    var name: String;
+}
+
 struct PickupSpotsScreen: View
 {
     var onBack: () -> Void = {}
-    var onChange: (_ spots: [PickupSpot]) -> Void = { _ in }
+    var onChange: (_ spots: [StopST]) -> Void = { _ in }
 
     /// How many buses use a spot. Replace with a real lookup later.
-    var busCount: (PickupSpot) -> Int = { _ in 0 }
+    var busCount: (StopST) -> Int = { _ in 0 }
 
     @State private var newSpotName = ""
-    @State private var spots: [PickupSpot] = [
+    @State private var spots: [StopST] = [
         
     ]
 
@@ -116,7 +122,7 @@ struct PickupSpotsScreen: View
     }
 
 
-    private func usageText(for spot: PickupSpot) -> String
+    private func usageText(for spot: StopST) -> String
     {
         let count = busCount(spot)
         if count == 0 { return "Not used yet" }
@@ -130,7 +136,7 @@ struct PickupSpotsScreen: View
 
         withAnimation
         {
-            spots.append(PickupSpot(name: trimmed))
+            spots.append(StopST(name: trimmed))
             newSpotName = ""
         }
     }
