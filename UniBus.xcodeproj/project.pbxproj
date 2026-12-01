@@ -6,8 +6,13 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		36A10EE530BE941F00DFFC98 /* .gitignore in Resources */ = {isa = PBXBuildFile; fileRef = 36A10EBA30BE941F00DFFC98 /* .gitignore */; };
+/* End PBXBuildFile section */
+
 /* Begin PBXFileReference section */
 		3626FDEA30BE78AC005AED81 /* UniBus.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = UniBus.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		36A10EBA30BE941F00DFFC98 /* .gitignore */ = {isa = PBXFileReference; lastKnownFileType = text; path = .gitignore; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -34,6 +39,7 @@
 			children = (
 				36AB654430B4382C001D4FC3 /* UniBus */,
 				3626FDEA30BE78AC005AED81 /* UniBus.app */,
+				36A10EBA30BE941F00DFFC98 /* .gitignore */,
 			);
 			sourceTree = "<group>";
 		};
@@ -101,6 +107,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				36A10EE530BE941F00DFFC98 /* .gitignore in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

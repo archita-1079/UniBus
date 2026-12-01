@@ -7,22 +7,28 @@
 
 import SwiftUI
 
-enum BusStatus
+enum Status
 {
     case ontheway;
     case boarding;
     case gone;
 }
 
+struct Time
+{
+    let hour: Int;
+    let minute: Int;
+}
+
 struct BusCard: View {
     
     let busNumber: Int
-    let busStatus: BusStatus
+    let busStatus: Status
     let time: Time?
     let pickUp: String?
     let route: String
     
-    init(busNumber: Int, busStatus: BusStatus, time: Time? = nil, pickUp: String? = nil, route: String)
+    init(busNumber: Int, busStatus: Status, time: Time? = nil, pickUp: String? = nil, route: String)
     {
         self.busNumber = busNumber
         self.busStatus = busStatus
