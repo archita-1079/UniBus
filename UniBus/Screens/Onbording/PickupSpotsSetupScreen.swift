@@ -7,7 +7,7 @@
 
 import SwiftUI
 
-struct PickupSpot: Identifiable, Equatable {
+struct Spot: Identifiable, Hashable {
     let id = UUID()
     var name: String
 }
@@ -17,7 +17,7 @@ struct PickupSpotsSetupScreen: View
     @Environment(Router<AuthRoute>.self) private var router;
     
     @State private var newSpotName = ""
-    @State private var spots: [PickupSpot] = []
+    @State private var spots: [Spot] = []
 
     private let totalSteps = 3
     private let currentStep = 2
@@ -100,7 +100,7 @@ struct PickupSpotsSetupScreen: View
             {
                 VStack(spacing: Spacing.md)
                 {
-                    ForEach(spots)
+                    ForEach(spots, id: \.self)
                     { spot in
                         PickupSpotRowCard(
                             name: spot.name,
@@ -138,7 +138,7 @@ struct PickupSpotsSetupScreen: View
 
         withAnimation
         {
-            spots.append(PickupSpot(name: trimmed))
+            spots.append(.init(name: trimmed));
             newSpotName = ""
         }
     }

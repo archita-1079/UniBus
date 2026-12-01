@@ -7,16 +7,17 @@
 
 import Foundation
 
-enum UserRole: Codable
+// MARK: - User
+enum UserRole: String, Codable, Hashable
 {
     case student;
     case manager;
 }
 
-enum Profile: Codable
+enum Profile: Codable, Hashable
 {
-    case student(Student);
-    case manager(Manager);
+    case student(StudentProfile);
+    case manager(ManagerProfile);
     
     var role: UserRole
     {
@@ -30,30 +31,71 @@ enum Profile: Codable
     }
 }
 
-struct User: Identifiable, Codable
+struct User: Identifiable, Codable, Hashable
 {
-    let id: UUID;
-    let university: UUID; // University id
+    typealias ID = EntityID<User>
+    
+    let id: ID;
+    let university: University.ID; // University id
     
     var name: String;
     var email: String;
     var profile: Profile;
-    var role: UserRole {
+    var createdAt: Date;
+    var isActive: Bool;
+    
+    var role: UserRole
+    {
         self.profile.role;
     }
 }
 
-struct Student: Codable
+// MARK: - Student
+struct StudentProfile: Codable, Hashable
 {
-    var homeStopID: UUID?;
-    
-    /// Daily timings
-    /// Index 0: Monday [morning, evening]
-    /// Index 1: Tuesday [morning, evening] and so on...
-    var timings: [[Time?]];
+    var homeStopID: Stop.ID?;
+    var commute: CommuteSchedule;
+    var notifications: NotificationPreferences;
+    var reporting: ReportingStatus;
+    var contributiions: ContributionStats;
 }
 
-struct Manager: Codable
+/// Schedule pick-up/ drop stop
+struct CommuteSchedule: Codable, Hashable
 {
-    var isAdmin: Bool;
+    var isSameEveryDay: Bool; // "Same every day" vs "Different each day"
+    var days: [DayCommute]; // Monday first, size will be 7 always
+}
+
+struct DayCommute: Codable, Hashable
+{
+    var weekday: Weekday;
+    var isEnabled: Bool; // Sat/Sun "Off"
+    var morning: TimeOfDay?; // Pick up time
+    var evening: TimeOfDay?; // returning time
+}
+
+struct NotificationPreferences: Codable, Hashable
+{
+    var officialAlerts: Bool; // route or pickup changes
+    var departureReminders: Bool;
+    var reminderLeadMinutes: Int;
+    var reportUpdates: Bool; // When other students confirm reports
+    var sendAlerts: Bool; // master toggle on schedule screen
+}
+
+enum ReportingStatus: String, Codable, Hashable
+{
+    case allowed;
+    case warned;
+    case blocked;
+}
+
+// MARK: - Manager
+struct ManagerProfile: Codable, Hashable
+{
+    var lofinId: String; // "mgr.geu.ac.in"
+    var isAdmin: Bool; // Only admins create managers
+    var mustChangePassword: Bool; // true after being created by an admin
+    var createdBy: User.ID;
 }
