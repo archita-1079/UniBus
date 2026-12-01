@@ -10,12 +10,11 @@ import SwiftUI
 /// Manager setup, step 1 of 3: when do buses leave campus, and on which days.
 struct DepartureTimesSetupScreen: View
 {
+    @Environment(Router<AuthRoute>.self) private var router;
+    
     /// Called with the departure times (sorted) and the days the buses run.
     /// runsOn has 7 entries, index 0 = Monday ... index 6 = Sunday.
     var onContinue: ([Time], [Bool]) -> Void;
-    
-    @Environment(\.dismiss)
-    private var dismiss;
     
     @State
     private var departures: [Time];
@@ -83,7 +82,9 @@ struct DepartureTimesSetupScreen: View
             CButton(
                 text: "Continue",
                 type: .primary,
-                action: { () -> Void in self.onContinue(self.departures, self.runsOn) }
+                action: {
+                    self.router.push(.pickupstops);
+                }
             )
             .disabled(!self.canContinue)
             .opacity(self.canContinue ? 1 : 0.5);
@@ -106,17 +107,6 @@ struct DepartureTimesSetupScreen: View
     {
         VStack(alignment: .leading, spacing: Spacing.md)
         {
-            Button {
-                self.dismiss();
-            } label: {
-                Image(systemName: "chevron.left")
-                    .font(.system(size: 14, weight: .semibold))
-                    .foregroundStyle(AppColor.navy)
-                    .frame(width: 36, height: 36)
-                    .background(AppColor.background)
-                    .clipShape(Circle());
-            }
-            .accessibilityLabel("Back");
             
             // Progress: step 1 of 3
             HStack(spacing: Spacing.sm)
@@ -311,10 +301,3 @@ struct DepartureTimesSetupScreen: View
     }
 }
 
-#Preview
-{
-    NavigationStack
-    {
-        DepartureTimesSetupScreen();
-    }
-}

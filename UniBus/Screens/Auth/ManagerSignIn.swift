@@ -10,6 +10,7 @@ import SwiftUI
 struct ManagerSignIn: View
 {
     @Environment(Router<AuthRoute>.self) private var router;
+    @Environment(AppState.self) private var appState;
     
     @State
     private var email = "";
@@ -22,8 +23,16 @@ struct ManagerSignIn: View
         
         /// Authentication service call
         /// To be Implememted later
-
         
+        appState.beginSession(for: .init(
+            id: UUID(),
+            university: UUID(),
+            name: "Manager 1",
+            email: self.email,
+            profile: .manager(.init(isAdmin: true))
+        ));
+
+        self.router.popToRoot();
         router.push(.newpassword);
         
         /// Reset email and password

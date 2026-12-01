@@ -14,13 +14,10 @@ struct PickupSpot: Identifiable, Equatable {
 
 struct PickupSpotsSetupScreen: View
 {
-    var onBack: () -> Void = {}
-    var onContinue: (_ spots: [PickupSpot]) -> Void = { _ in }
-
+    @Environment(Router<AuthRoute>.self) private var router;
+    
     @State private var newSpotName = ""
-    @State private var spots: [PickupSpot] = [
-        
-    ]
+    @State private var spots: [PickupSpot] = []
 
     private let totalSteps = 3
     private let currentStep = 2
@@ -29,16 +26,6 @@ struct PickupSpotsSetupScreen: View
     {
         VStack(alignment: .leading, spacing: Spacing.lg)
         {
-            // Top Back Button
-            Button(action: onBack)
-            {
-                Image(systemName: "chevron.left")
-                    .font(.system(size: 16, weight: .semibold))
-                    .foregroundStyle(AppColor.navy)
-                    .frame(width: 40, height: 40)
-                    .background(AppColor.primaryTint, in: Circle())
-            }
-
             // Progress Bar & Step Label
             VStack(alignment: .leading, spacing: Spacing.xs)
             {
@@ -132,7 +119,7 @@ struct PickupSpotsSetupScreen: View
                 text: "Continue",
                 type: .primary,
                 action: {
-                    onContinue(spots)
+                    self.router.push(.uploadsheets);
                 }
             )
         }
@@ -195,9 +182,4 @@ private struct PickupSpotRowCard: View
         )
         
     }
-}
-
-#Preview
-{
-    PickupSpotsSetupScreen()
 }

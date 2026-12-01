@@ -29,11 +29,6 @@ struct RootView: View
             }
             .transition(.opacity);
         }
+        .environment(appState);
     }
-}
-
-#Preview
-{
-    RootView()
-        .environment(AppState());
 }

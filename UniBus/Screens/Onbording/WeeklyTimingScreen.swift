@@ -10,14 +10,13 @@ import SwiftUI
 
 struct WeeklyTimingScreen: View
 {
-   
+    @Environment(AppState.self) private var appState;
+    @Environment(Router<AuthRoute>.self) private var router;
+    
     @State
     private var timings: [[Time?]];
     @State
     private var sendAlerts = true;
-    
-    /// Called with the chosen timings and the alerts setting.
-    var onSave: ([[Time?]], Bool) -> Void;
     
     private let dayNames = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
     
@@ -30,12 +29,10 @@ struct WeeklyTimingScreen: View
     }
     
     init(
-        timings: [[Time?]] = WeeklyTimingScreen.defaultTimings,
-        onSave: @escaping ([[Time?]], Bool) -> Void = { _, _ in }
+        timings: [[Time?]] = WeeklyTimingScreen.defaultTimings
     )
     {
         self._timings = State(initialValue: timings);
-        self.onSave = onSave;
     }
     
     var body: some View
@@ -123,7 +120,10 @@ struct WeeklyTimingScreen: View
             CButton(
                 text: "Save and continue",
                 type: .primary,
-                action: { () -> Void in self.onSave(self.timings, self.sendAlerts) }
+                action: {
+                    self.router.popToRoot();
+                    self.appState.completeOnboarding();
+                }
             );
         }
         .padding(Spacing.lg);
@@ -166,13 +166,5 @@ struct WeeklyTimingScreen: View
                 self.timings[day][slot] = Time(hour: parts.hour ?? 0, minute: parts.minute ?? 0);
             }
         );
-    }
-}
-
-#Preview
-{
-    NavigationStack
-    {
-        WeeklyTimingScreen();
     }
 }

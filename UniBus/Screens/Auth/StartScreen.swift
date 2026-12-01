@@ -82,12 +82,22 @@ struct StartScreen: View
             StudentSignInOTP(email: email);
         case .newpassword:
             ManagerSetANewPassword();
-        default:
-            StartScreen();
+        case .bustop:
+            StopSetupScreen();
+        case .timings:
+            WeeklyTimingScreen();
+        case .departuretimes:
+            DepartureTimingsScreen();
+        case .pickupstops:
+            PickupSpotsSetupScreen();
+        case .uploadsheets:
+            ManagerUploadSheets();
         }
     }
 }
 
 #Preview{
-    StartScreen();
+    let appState = AppState();
+    StartScreen()
+        .environment(appState);
 }

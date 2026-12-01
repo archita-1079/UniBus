@@ -9,6 +9,8 @@ import SwiftUI
 
 struct ManagerSetANewPassword: View
 {
+    @Environment(Router<AuthRoute>.self) private var router;
+    
     @State
     private var newPassword: String = "";
     @State
@@ -108,7 +110,10 @@ struct ManagerSetANewPassword: View
             CButton(
                 text: "Save and continue",
                 type: .primary,
-                action: {() -> Void in}
+                action: {
+                    self.router.popToRoot();
+                    self.router.push(.departuretimes);
+                }
             );
         }
         .onChange(of: self.newPassword, {
@@ -117,9 +122,4 @@ struct ManagerSetANewPassword: View
         .padding(Spacing.lg)
         .navigationBarBackButtonHidden(true);
     }
-}
-
-#Preview
-{
-    ManagerSetANewPassword();
 }

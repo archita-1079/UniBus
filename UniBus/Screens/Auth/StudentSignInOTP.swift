@@ -10,6 +10,7 @@ import SwiftUI
 struct StudentSignInOTP: View
 {
     @Environment(Router<AuthRoute>.self) private var router;
+    @Environment(AppState.self) private var appState;
     
     private var email: String;
     
@@ -29,7 +30,20 @@ struct StudentSignInOTP: View
             CButton(
                 text: "Verify and continue",
                 type: .primary,
-                action: {() -> Void in}
+                action: {
+                    /// Directly going to onboarding: will change when backend implemented
+                    self.appState.beginSession(
+                        for: .init(
+                            id: UUID(),
+                            university: UUID(),
+                            name: "Akshay Sharma",
+                            email: self.email,
+                            profile: .student(.init(timings: [[nil]]))
+                        )
+                    );
+                    self.router.popToRoot();
+                    self.router.push(.bustop);
+                }
             );
             
             CButton(

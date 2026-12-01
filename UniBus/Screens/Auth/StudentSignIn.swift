@@ -28,8 +28,6 @@ struct StudentSignIn: View
 
         /// To be implemented: send otp service call
         self.router.push(.studentotp(email: self.email));
-        
-        self.email = "";
     }
     
     private mutating func getUniversity() -> Void
@@ -88,7 +86,9 @@ struct StudentSignIn: View
             CButton(
                 text: "Send OTP",
                 type: .primary,
-                action: self.sendOTP
+                action: {
+                    self.sendOTP();
+                }
             );
         }
         .padding(.horizontal,Spacing.lg)

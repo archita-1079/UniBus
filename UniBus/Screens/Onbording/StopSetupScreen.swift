@@ -13,6 +13,9 @@ enum CommuteTimes {
 }
 
 struct StopSetupScreen: View {
+    
+    @Environment(Router<AuthRoute>.self) private var router;
+    @Environment(AppState.self) private var appState;
 
     enum TimingMode {
         case same
@@ -20,13 +23,16 @@ struct StopSetupScreen: View {
     }
 
     
-    var onFinish: () -> Void = {}
+    private func onFinish() -> Void
+    {
+        self.router.popToRoot();
+        self.appState.completeOnboarding();
+    }
 
     @State private var stop = "Rajpur Road"
     @State private var mode: TimingMode = .same
     @State private var morning = "8:00 AM"
     @State private var evening = "6:00 PM"
-    @State private var showWeekly = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: Spacing.lg) {
@@ -34,7 +40,7 @@ struct StopSetupScreen: View {
             // Title
             VStack(alignment: .leading, spacing: Spacing.xs) {
                 Text("Your bus stop")
-                    .font(AppFont.title)
+                    .font(AppFont.largeTitle)
                     .foregroundStyle(AppColor.navy)
 
                 Text("Pick the stop where you usually get on or off.")
@@ -106,31 +112,37 @@ struct StopSetupScreen: View {
 
             // Buttons
             VStack(spacing: Spacing.xs) {
-                CButton(text: "Continue", type: .primary) {
-                    continueTapped()
-                }
+                CButton(
+                    text: "Continue",
+                    type: .primary,
+                    action: {
+                        self.continueTapped();
+                    }
+                );
 
-                CButton(text: "Skip Setup", type: .text) {
-                    onFinish()
-                }
+                CButton(
+                    text: "Skip Setup",
+                    type: .text,
+                    action: {
+                        self.onFinish();
+                    }
+                );
             }
         }
+        .navigationBarBackButtonHidden(true)
         .padding(.horizontal, Spacing.xl)
         .padding(.top, Spacing.xl)
         .padding(.bottom, Spacing.xl)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(AppColor.surface.ignoresSafeArea())
-        
-        
     }
 
     private func continueTapped() {
         switch mode {
         case .same:
-            // TODO: save stop, morning and evening for every day.
-            onFinish()
+            self.onFinish();
         case .different:
-            showWeekly = true
+            self.router.push(.timings);
         }
     }
 }
@@ -222,10 +234,4 @@ private struct ModeCard: View {
         }
         .buttonStyle(.plain)
     }
-}
-
-#Preview {
-    
-        StopSetupScreen()
-    
 }
