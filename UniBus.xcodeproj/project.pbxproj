@@ -7,7 +7,7 @@
 	objects = {
 
 /* Begin PBXFileReference section */
-		36AB654230B4382C001D4FC3 /* UniBus.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; name = UniBus.app; path = "/Users/supercharge1/Documents/UniBus/build/Debug-iphoneos/UniBus.app"; sourceTree = "<absolute>"; };
+		3626FDEA30BE78AC005AED81 /* UniBus.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = UniBus.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -33,6 +33,7 @@
 			isa = PBXGroup;
 			children = (
 				36AB654430B4382C001D4FC3 /* UniBus */,
+				3626FDEA30BE78AC005AED81 /* UniBus.app */,
 			);
 			sourceTree = "<group>";
 		};
@@ -58,7 +59,7 @@
 			packageProductDependencies = (
 			);
 			productName = UniBus;
-			productReference = 36AB654230B4382C001D4FC3 /* UniBus.app */;
+			productReference = 3626FDEA30BE78AC005AED81 /* UniBus.app */;
 			productType = "com.apple.product-type.application";
 		};
 /* End PBXNativeTarget section */

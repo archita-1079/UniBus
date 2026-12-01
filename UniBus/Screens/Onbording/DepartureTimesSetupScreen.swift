@@ -8,7 +8,7 @@
 import SwiftUI
 
 /// Manager setup, step 1 of 3: when do buses leave campus, and on which days.
-struct DepartureTimesScreen: View
+struct DepartureTimesSetupScreen: View
 {
     /// Called with the departure times (sorted) and the days the buses run.
     /// runsOn has 7 entries, index 0 = Monday ... index 6 = Sunday.
@@ -44,8 +44,8 @@ struct DepartureTimesScreen: View
     }
     
     init(
-        departures: [Time] = DepartureTimesScreen.defaultDepartures,
-        runsOn: [Bool] = DepartureTimesScreen.defaultRunsOn,
+        departures: [Time] = DepartureTimesSetupScreen.defaultDepartures,
+        runsOn: [Bool] = DepartureTimesSetupScreen.defaultRunsOn,
         onContinue: @escaping ([Time], [Bool]) -> Void = { _, _ in }
     )
     {
@@ -315,6 +315,6 @@ struct DepartureTimesScreen: View
 {
     NavigationStack
     {
-        DepartureTimesScreen();
+        DepartureTimesSetupScreen();
     }
 }

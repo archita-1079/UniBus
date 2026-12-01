@@ -1,0 +1,195 @@
+//
+//  me.swift
+//  UniBus
+//
+//  Created by Super Charge 1 on 01/12/26.
+//
+
+import SwiftUI
+
+struct PickupSpotsScreen: View
+{
+    var onBack: () -> Void = {}
+    var onChange: (_ spots: [PickupSpot]) -> Void = { _ in }
+
+    /// How many buses use a spot. Replace with a real lookup later.
+    var busCount: (PickupSpot) -> Int = { _ in 0 }
+
+    @State private var newSpotName = ""
+    @State private var spots: [PickupSpot] = [
+        
+    ]
+
+    var body: some View
+    {
+        VStack(alignment: .leading, spacing: Spacing.lg)
+        {
+            // Top Back Button & Title
+            HStack(spacing: Spacing.md)
+            {
+                Button(action: onBack)
+                {
+                    Image(systemName: "chevron.left")
+                        .font(.system(size: 16, weight: .semibold))
+                        .foregroundStyle(AppColor.navy)
+                        .frame(width: 40, height: 40)
+                        .background(AppColor.primaryTint, in: Circle())
+                }
+
+                Text("Pickup spots")
+                    .font(AppFont.headline)
+                    .foregroundStyle(AppColor.navy)
+            }
+
+            // Subtitle
+            Text("Shown to students so they know where to board.")
+                .font(AppFont.caption)
+                .foregroundStyle(AppColor.textSecondary)
+
+            // Input Field + Circular Add Button
+            HStack(spacing: Spacing.md)
+            {
+                HStack(spacing: Spacing.sm)
+                {
+                    Image(systemName: "location.fill")
+                        .font(.system(size: 20, weight: .medium))
+                        .foregroundStyle(AppColor.textSecondary)
+
+                    TextField("Add a pickup spot", text: $newSpotName)
+                        .font(AppFont.body)
+                        .foregroundStyle(AppColor.navy)
+                        .submitLabel(.done)
+                        .onSubmit
+                        {
+                            addSpot()
+                        }
+                }
+                .padding(.horizontal, Spacing.lg)
+                .frame(height: 54)
+                .background(AppColor.primaryTint.opacity(0.60), in: RoundedRectangle(cornerRadius: Radius.lg))
+                .overlay(
+                    RoundedRectangle(cornerRadius: Radius.lg)
+                        .stroke(AppColor.border, lineWidth: 1)
+                )
+
+                Button(action: addSpot)
+                {
+                    Image(systemName: "plus")
+                        .font(.system(size: 20, weight: .bold))
+                        .foregroundStyle(.white)
+                        .frame(width: 50, height: 50)
+                        .background(AppColor.primary, in: Circle())
+                }
+            }
+
+            // Pickup Spot Cards
+            ScrollView(showsIndicators: false)
+            {
+                VStack(spacing: Spacing.md)
+                {
+                    ForEach(spots)
+                    { spot in
+                        PickupSpotInfoCard(
+                            name: spot.name,
+                            usage: usageText(for: spot),
+                            canDelete: busCount(spot) == 0,
+                            onDelete: {
+                                withAnimation
+                                {
+                                    spots.removeAll { $0.id == spot.id }
+                                }
+                            }
+                        )
+                    }
+                }
+            }
+        }
+        .padding(.horizontal, Spacing.xl)
+        .padding(.top, Spacing.md)
+        .padding(.bottom, Spacing.xl)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(AppColor.surface.ignoresSafeArea())
+        .onChange(of: spots)
+        { _, newValue in
+            onChange(newValue)
+        }
+    }
+
+
+    private func usageText(for spot: PickupSpot) -> String
+    {
+        let count = busCount(spot)
+        if count == 0 { return "Not used yet" }
+        return count == 1 ? "Used by 1 bus" : "Used by \(count) buses"
+    }
+
+    private func addSpot()
+    {
+        let trimmed = newSpotName.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { return }
+
+        withAnimation
+        {
+            spots.append(PickupSpot(name: trimmed))
+            newSpotName = ""
+        }
+    }
+}
+
+private struct PickupSpotInfoCard: View
+{
+    let name: String
+    let usage: String
+    let canDelete: Bool
+    let onDelete: () -> Void
+
+    private let badgeFill = Color(red: 0.98, green: 0.92, blue: 0.67)
+    private let badgeIconColor = Color(red: 0.68, green: 0.50, blue: 0.05)
+
+    var body: some View
+    {
+        HStack(spacing: Spacing.md)
+        {
+            ZStack
+            {
+                Circle()
+                    .fill(badgeFill)
+                    .frame(width: 44, height: 44)
+
+                Image(systemName: "mappin.and.ellipse")
+                    .font(.system(size: 18, weight: .semibold))
+                    .foregroundStyle(badgeIconColor)
+            }
+
+            VStack(alignment: .leading, spacing: 2)
+            {
+                Text(name)
+                    .font(AppFont.bodyStrong)
+                    .foregroundStyle(AppColor.navy)
+
+                Text(usage)
+                    .font(AppFont.caption)
+                    .foregroundStyle(AppColor.textSecondary)
+            }
+
+            Spacer()
+        }
+        .padding(Spacing.md)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(AppColor.surface, in: RoundedRectangle(cornerRadius: Radius.lg))
+        .overlay(
+            RoundedRectangle(cornerRadius: Radius.lg)
+                .stroke(AppColor.border, lineWidth: 1)
+        )
+        .contextMenu
+        {
+            Button("Delete", role: .destructive, action: onDelete)
+                .disabled(!canDelete)
+        }
+    }
+}
+
+#Preview
+{
+    PickupSpotsScreen()
+}
