@@ -33,8 +33,8 @@ struct Trip: Identifiable, Codable, Hashable
     var day: CalendarDay;
     var scheduleEntryId: ScheduleEntry.ID?;
     var busId: Bus.ID;
-    var routeId: Driver.ID?; // nil until route is confirmed from student reports
-    var driverId: Route.ID;
+    var routeId: Route.ID?; // nil until route is confirmed from student reports
+    var driverId: Driver.ID?;
     var direction: TripDirection?;
     var pickupSpotId: PickupSpot.ID?;
     var source: TripSource;

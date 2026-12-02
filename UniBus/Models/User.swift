@@ -97,5 +97,5 @@ struct ManagerProfile: Codable, Hashable
     var lofinId: String; // "mgr.geu.ac.in"
     var isAdmin: Bool; // Only admins create managers
     var mustChangePassword: Bool; // true after being created by an admin
-    var createdBy: User.ID;
+    var createdBy: User.ID?;
 }

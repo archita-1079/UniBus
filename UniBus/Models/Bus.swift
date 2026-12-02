@@ -39,7 +39,7 @@ struct Bus: Identifiable, Codable, Hashable
     var plateNumber: String; // "UK07 AB 3456"
     var model: String?;
     var defaultDriverId: Driver.ID?;
-    var pickupSpotIds: PickupSpot.ID;
+    var pickupSpotId: PickupSpot.ID?;
     var status: BusStatus;
 }
 

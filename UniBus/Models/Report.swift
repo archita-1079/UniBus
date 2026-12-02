@@ -88,5 +88,5 @@ struct LiveLocation: Codable, Hashable
     var point: GeoPoint;
     var speedKph: Double?;
     var headingDegrees: Double?;
-    var updatedAt: Double;
+    var updatedAt: Date;
 }

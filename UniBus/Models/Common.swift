@@ -8,7 +8,7 @@
 import Foundation
 
 // MARK: - Typed Identifiers
-struct EntityID<Entity>: Hashable, Codable, CustomStringConvertible
+nonisolated struct EntityID<Entity>: Hashable, Codable, CustomStringConvertible
 {
     let rawValue: UUID;
     var description: String { self.rawValue.uuidString; }
@@ -30,7 +30,7 @@ struct EntityID<Entity>: Hashable, Codable, CustomStringConvertible
 }
 
 // MARK: - Time of day ("08:30")
-struct TimeOfDay: Hashable, Comparable, Codable
+nonisolated struct TimeOfDay: Hashable, Comparable, Codable
 {
     let hour: Int; // 0...23
     let minute: Int; // 0...59
@@ -80,7 +80,7 @@ struct TimeOfDay: Hashable, Comparable, Codable
 }
 
 // MARK: - Calendar day ("2026-12-01")
-struct CalendarDay: Hashable, Comparable, Codable
+nonisolated struct CalendarDay: Hashable, Comparable, Codable
 {
     let year: Int;
     let month: Int;
@@ -142,7 +142,7 @@ struct CalendarDay: Hashable, Comparable, Codable
     }
 }
 
-enum Weekday: String, Codable, CaseIterable, Hashable
+nonisolated enum Weekday: String, Codable, CaseIterable, Hashable
 {
     case monday;
     case tuesday;
