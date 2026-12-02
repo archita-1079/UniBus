@@ -6,6 +6,7 @@
 //
 
 import Foundation
+import CoreLocation
 
 // MARK: - Typed Identifiers
 nonisolated struct EntityID<Entity>: Hashable, Codable, CustomStringConvertible
@@ -158,6 +159,14 @@ struct GeoPoint: Hashable, Codable
 {
     var latitude: Double;
     var longitude: Double;
+    
+    var coordinate: CLLocationCoordinate2D
+    {
+        return CLLocationCoordinate2D(
+            latitude: self.latitude,
+            longitude: self.longitude
+        )
+    }
 }
 
 // MARK: - "Today only" vs "Update usual plan"
