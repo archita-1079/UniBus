@@ -135,7 +135,7 @@ struct WeeklyTimingScreen: View
                 action: {
                     let user = self.saveToProfile();
                     self.router.popToRoot();
-                    self.appState.completeOnboarding();
+                    self.appState.completeOnboarding(for: MockData.sampleStudent);
                 }
             );
         }

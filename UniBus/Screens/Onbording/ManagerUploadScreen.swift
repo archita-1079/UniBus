@@ -238,7 +238,7 @@ struct ManagerUploadSheets: View
                 action: {
                     /// To be implemented later: Saving the documents
                     
-                    self.appState.completeOnboarding();
+                    self.appState.completeOnboarding(for: MockData.sampleManager);
                     self.router.popToRoot();
                 }
             );
@@ -246,7 +246,7 @@ struct ManagerUploadSheets: View
                 text: "Skip, Upload Later",
                 type: .text,
                 action: {
-                    self.appState.completeOnboarding();
+                    self.appState.completeOnboarding(for: MockData.sampleManager);
                     self.router.popToRoot();
                 }
             );

@@ -87,7 +87,7 @@ struct StartScreen: View
         case .timings:
             WeeklyTimingScreen();
         case .departuretimes:
-            DepartureTimingsScreen();
+            DepartureTimesSetupScreen();
         case .pickupstops:
             PickupSpotsSetupScreen();
         case .uploadsheets:

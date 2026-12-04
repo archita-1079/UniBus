@@ -39,6 +39,7 @@ struct StopSetupScreen: View {
         case different
     }
 
+
     @State private var stop = "Rajpur Road"
     @State private var mode: TimingMode = .same
     @State private var morning = "8:00 AM"
@@ -227,7 +228,7 @@ struct StopSetupScreen: View {
     {
         self.appState.beginSession(for: user);
         self.router.popToRoot();
-        self.appState.completeOnboarding();
+        self.appState.completeOnboarding(for: user);
     }
 
     private func continueTapped() {

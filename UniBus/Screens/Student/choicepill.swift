@@ -7,7 +7,7 @@
 
 import SwiftUI
 
-/// A row of pills where one can be selected. Used for Capacity, Seats and Leaves in.
+
 struct ChoicePills<Option: Hashable>: View
 {
     let options: [Option];
@@ -15,7 +15,6 @@ struct ChoicePills<Option: Hashable>: View
     @Binding
     var selection: Option?;
 
-    /// Called after the user taps a pill.
     var onSelect: (Option) -> Void = { _ in };
 
     var body: some View

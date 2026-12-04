@@ -80,7 +80,7 @@ struct RouteItenary: View
                             if !isLast
                             {
                                 Rectangle()
-                                    .fill(AppColor.primaryTint)
+                                    .fill(AppColor.primary.opacity(0.5))
                                     .frame(width: 2.5, height: Spacing.sm)
                             }
                         }

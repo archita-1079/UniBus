@@ -312,19 +312,12 @@ struct DepartureTimesSetupScreen: View
     }
 }
 
-#Preview {
-    let router = Router<AuthRoute>();
-
+#Preview("MockData")
+{
     /// Starts with Graphic Era's MockData times and days
     DepartureTimesSetupScreen(onContinue: { times, days in
         print("Departures:", times.map { String(format: "%02d:%02d", $0.hour, $0.minute) });
         print("Runs on:", Weekday.allCases.filter { days.contains($0) }.map(\.rawValue));
     })
-    .environment(router);
-}
-
-#Preview {
-    let router = Router<AuthRoute>();
-    DepartureTimesSetupScreen()
-        .environment(router);
+    .environment(Router<AuthRoute>());
 }
