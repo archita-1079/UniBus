@@ -203,4 +203,72 @@ extension MockData {
 
     /// Today's conflicts for Graphic Era (contains all four ConflictKind cases).
     static let scheduleConflicts: [ScheduleConflict] = detectConflicts(in: entries(for: geuID, on: MockClock.today))
+    
+    static func scheduleData(on day: CalendarDay = MockClock.today) -> [ScheduleData]
+        {
+            let entries = entries(for: geuID, on: day)
+            let conflicts = detectConflicts(in: entries)
+
+            return entries.map
+            { entry -> ScheduleData in
+                let route = routeById[entry.routeId]
+
+                // bus chips
+                let chips = entry.busIds.compactMap { busById[$0] }.map
+                { bus -> BusChipData in
+                    let driver = bus.defaultDriverId.flatMap { driverById[$0] }
+                    let firstName = driver?.name.split(separator: " ").first.map(String.init)
+                    let suffix = bus.status == .service ? "In service" : (firstName ?? "No driver")
+
+                    return BusChipData(id: bus.id,
+                                       title: "Bus \(String(format: "%02d", bus.number)) · \(suffix)",
+                                       isWarning: bus.status == .service || driver == nil)
+                }
+
+                // red banners (only on the "changed today" entry when one is involved)
+                let issues = conflicts
+                    .filter { $0.entryIds.contains(entry.id) }
+                    .filter
+                    { conflict in
+                        let changed = entries.filter { conflict.entryIds.contains($0.id) && $0.source == .changedToday }
+                        return changed.isEmpty || changed.contains { $0.id == entry.id }
+                    }
+                    .map
+                    { conflict -> String in
+                        let number = String(format: "%02d", busById[conflict.busId]?.number ?? 0)
+                        let time = conflict.departure.scheduleText
+
+                        switch conflict.kind
+                        {
+                        case .busDoubleBooked:
+                            let other = entries.first { conflict.entryIds.contains($0.id) && $0.id != entry.id }
+                            let otherName = other.flatMap { routeById[$0.routeId]?.name } ?? "another route"
+                            return "Bus \(number) is also on \(otherName) at \(time)"
+                        case .driverDoubleBooked:
+                            return "Driver of Bus \(number) is also on another bus at \(time)"
+                        case .busInService:
+                            return "Bus \(number) is in service and can’t be assigned"
+                        case .busHasNoDriver:
+                            return "Bus \(number) has no driver"
+                        }
+                    }
+
+                return ScheduleData(id: entry.id,
+                                    routeName: route?.name ?? "Unknown route",
+                                    departureText: entry.departure.scheduleText,
+                                    source: entry.source,
+                                    buses: chips,
+                                    issues: issues)
+            }
+        }
+}
+
+extension TimeOfDay
+{
+    /// 08:30 -> "8:30 AM", 16:30 -> "4:30 PM"
+    var scheduleText: String
+    {
+        let hour12 = hour % 12 == 0 ? 12 : hour % 12
+        return String(format: "%d:%02d %@", hour12, minute, hour < 12 ? "AM" : "PM")
+    }
 }

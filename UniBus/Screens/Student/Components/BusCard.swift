@@ -24,11 +24,11 @@ struct BusCard: View {
     
     let busNumber: Int
     let busStatus: Status
-    let time: Time?
+    let time: TimeOfDay?
     let pickUp: String?
     let route: String
     
-    init(busNumber: Int, busStatus: Status, time: Time? = nil, pickUp: String? = nil, route: String)
+    init(busNumber: Int, busStatus: Status, time: TimeOfDay? = nil, pickUp: String? = nil, route: String)
     {
         self.busNumber = busNumber
         self.busStatus = busStatus
