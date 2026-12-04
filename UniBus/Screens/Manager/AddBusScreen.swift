@@ -3,31 +3,18 @@
 //  UniBus
 //
 //  Created by super  charge1 on 30/11/26.
-import SwiftUI
 
-/// Manager: add a new bus to the fleet.
+import SwiftUI
 struct AddBusScreen: View
 {
-    /// One choice in the Driver menu. Build these from your Driver list.
-    struct DriverOption: Identifiable, Hashable
-    {
-        let id: UUID;
-        let name: String;
-    }
-
-    /// What "Save bus" sends back. Turn this into your Fleet model.
-    struct NewBus
-    {
-        let number: String;
-        let registration: String;
-        let model: String?;
-        let driverId: UUID?;
-        let pickupSpots: [String];
-    }
-
-    let drivers: [DriverOption];
-    let pickupSpots: [String];
-    var onSave: (NewBus) -> Void = { _ in };
+    
+    let drivers: [Driver];
+   
+    let pickupSpots: [PickupSpot];
+    
+    let universityId: University.ID;
+    
+    var onSave: (Bus) -> Void;
 
     @Environment(\.dismiss)
     private var dismiss;
@@ -39,23 +26,35 @@ struct AddBusScreen: View
     @State
     private var model = "";
     @State
-    private var driverId: UUID?;
+    private var driverId: Driver.ID?;
     @State
-    private var selectedSpots: Set<String> = [];
+    private var selectedSpots: Set<PickupSpot.ID> = [];
 
-    private enum Field { case number, registration, model }
+    init(
+        drivers: [Driver] = MockData.drivers.filter { $0.universityId == MockData.geuID && $0.isActive },
+        pickupSpots: [PickupSpot] = MockData.pickupSpots.filter { $0.universityId == MockData.geuID && $0.isActive },
+        universityId: University.ID = MockData.geuID,
+        onSave: @escaping (Bus) -> Void = { _ in }
+    )
+    {
+        self.drivers = drivers;
+        self.pickupSpots = pickupSpots;
+        self.universityId = universityId;
+        self.onSave = onSave;
+    }
 
-    @FocusState
-    private var focused: Field?;
-
-    private var selectedDriver: DriverOption?
+    private var selectedDriver: Driver?
     {
         return self.drivers.first(where: { $0.id == self.driverId });
+    }
+    private var busNumber: Int?
+    {
+        return Int(self.trimmed(self.number).filter(\.isNumber));
     }
 
     private var canSave: Bool
     {
-        return !self.trimmed(self.number).isEmpty && !self.trimmed(self.registration).isEmpty;
+        return self.busNumber != nil && !self.trimmed(self.registration).isEmpty;
     }
 
     var body: some View
@@ -64,37 +63,34 @@ struct AddBusScreen: View
         {
             Text("Add Bus")
                 .font(AppFont.largeTitle);
-            
+
             ScrollView
             {
                 VStack(alignment: .leading, spacing: Spacing.lg)
                 {
-                    self.textField(
-                        label: "Bus number*",
+                    CTextField(
+                        title: "Bus number*",
                         placeholder: "Bus 31",
-                        icon: "bus",
+                        isSecure: false,
                         text: self.$number,
-                        field: .number,
-                        keyboard: .default
+                        keyboardType: .default,
+                        icon: "bus"
                     );
 
-                    self.textField(
-                        label: "Registration number*",
+                    CTextField(
+                        title: "Registration number*",
                         placeholder: "UK07 JK 7788",
-                        icon: nil,
+                        isSecure: false,
                         text: self.$registration,
-                        field: .registration,
-                        keyboard: .asciiCapable
-                    )
-                    .textInputAutocapitalization(.characters);
+                        keyboardType: .asciiCapable
+                    );
 
-                    self.textField(
-                        label: "Model",
+                    CTextField(
+                        title: "Model",
                         placeholder: "Tata Starbus",
-                        icon: nil,
+                        isSecure: false,
                         text: self.$model,
-                        field: .model,
-                        keyboard: .default
+                        keyboardType: .default
                     );
 
                     self.driverMenu;
@@ -120,54 +116,6 @@ struct AddBusScreen: View
         .navigationBarBackButtonHidden(true)
         .toolbar(.hidden, for: .navigationBar);
     }
-
-    // MARK: - Text field
-
-    private func textField(
-        label: String,
-        placeholder: String,
-        icon: String?,
-        text: Binding<String>,
-        field: Field,
-        keyboard: UIKeyboardType
-    ) -> some View
-    {
-        let isFocused = self.focused == field;
-
-        return VStack(alignment: .leading, spacing: Spacing.xs)
-        {
-            Text(label)
-                .font(AppFont.caption)
-                .foregroundStyle(AppColor.textSecondary);
-
-            HStack(spacing: Spacing.md)
-            {
-                if let icon = icon
-                {
-                    Image(systemName: icon)
-                        .foregroundStyle(AppColor.textSecondary);
-                }
-
-                TextField(placeholder, text: text)
-                    .font(AppFont.body)
-                    .foregroundStyle(AppColor.textPrimary)
-                    .keyboardType(keyboard)
-                    .autocorrectionDisabled()
-                    .focused(self.$focused, equals: field)
-                    .submitLabel(.next);
-            }
-            .padding(Spacing.lg)
-            .background(isFocused ? AppColor.surface : AppColor.background)
-            .cornerRadius(Radius.lg)
-            .overlay(
-                RoundedRectangle(cornerRadius: Radius.lg)
-                    .stroke(isFocused ? AppColor.primary : Color.clear, lineWidth: 1.5)
-            );
-        }
-    }
-
-    // MARK: - Driver
-
     private var driverMenu: some View
     {
         VStack(alignment: .leading, spacing: Spacing.xs)
@@ -206,9 +154,6 @@ struct AddBusScreen: View
             }
         }
     }
-
-    // MARK: - Pickup spots (pick any number)
-
     private var pickupSection: some View
     {
         VStack(alignment: .leading, spacing: Spacing.sm)
@@ -221,7 +166,7 @@ struct AddBusScreen: View
             {
                 HStack(spacing: Spacing.sm)
                 {
-                    ForEach(self.pickupSpots, id: \.self)
+                    ForEach(self.pickupSpots)
                     { spot in
                         self.spotPill(spot);
                     }
@@ -231,22 +176,22 @@ struct AddBusScreen: View
         }
     }
 
-    private func spotPill(_ spot: String) -> some View
+    private func spotPill(_ spot: PickupSpot) -> some View
     {
-        let isSelected = self.selectedSpots.contains(spot);
+        let isSelected = self.selectedSpots.contains(spot.id);
 
         return Button
         {
             if isSelected
             {
-                self.selectedSpots.remove(spot);
+                self.selectedSpots.remove(spot.id);
             }
             else
             {
-                self.selectedSpots.insert(spot);
+                self.selectedSpots.insert(spot.id);
             }
         } label: {
-            Text(spot)
+            Text(spot.name)
                 .font(isSelected ? AppFont.bodyStrong : AppFont.body)
                 .lineLimit(1)
                 .foregroundStyle(isSelected ? AppColor.surface : AppColor.textPrimary)
@@ -263,8 +208,6 @@ struct AddBusScreen: View
         .accessibilityAddTraits(isSelected ? .isSelected : []);
     }
 
-    // MARK: - Actions
-
     private func trimmed(_ text: String) -> String
     {
         return text.trimmingCharacters(in: .whitespaces);
@@ -272,14 +215,20 @@ struct AddBusScreen: View
 
     private func save() -> Void
     {
-        let modelText = self.trimmed(self.model);
+        guard let number = self.busNumber else { return }
 
-        self.onSave(NewBus(
-            number: self.trimmed(self.number),
-            registration: self.trimmed(self.registration).uppercased(),
+        let modelText = self.trimmed(self.model);
+        let spotId = self.pickupSpots.first(where: { self.selectedSpots.contains($0.id) })?.id;
+
+        self.onSave(Bus(
+            id: Bus.ID(),
+            universityId: self.universityId,
+            number: number,
+            plateNumber: self.trimmed(self.registration).uppercased(),
             model: modelText.isEmpty ? nil : modelText,
-            driverId: self.driverId,
-            pickupSpots: self.pickupSpots.filter { self.selectedSpots.contains($0) }
+            defaultDriverId: self.driverId,
+            pickupSpotId: spotId,
+            status: .active
         ));
     }
 }
@@ -288,13 +237,9 @@ struct AddBusScreen: View
 {
     NavigationStack
     {
-        AddBusScreen(
-            drivers: [
-                .init(id: UUID(), name: "Ramesh Kumar"),
-                .init(id: UUID(), name: "Suresh Negi")
-            ],
-            pickupSpots: ["Gate 2", "Ground", "Hill University", "Deemed"]
-        );
+    
+        AddBusScreen(onSave: { bus in
+            print("New bus:", bus.number, bus.plateNumber, bus.model ?? "-");
+        });
     }
 }
-
