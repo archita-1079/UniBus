@@ -6,7 +6,7 @@
 import SwiftUI
 
 /// Manager: list of all routes, with search.
-struct RoutesScreen: View
+struct ManagerRoutesScreen: View
 {
     /// One card in the list. Build these from your Route model.
     struct RouteRow: Identifiable, Hashable
@@ -171,7 +171,7 @@ struct RoutesScreen: View
 
 #Preview
 {
-    RoutesScreen(routes: [
+    ManagerRoutesScreen(routes: [
         .init(id: UUID(), code: "R1", from: "Gate 2", to: "Dharampur", stopCount: 8, isActive: true),
         .init(id: UUID(), code: "R3", from: "Hostel", to: "Station", stopCount: 11, isActive: true),
         .init(id: UUID(), code: "R7", from: "Parking", to: "Kargi", stopCount: 14, isActive: true),

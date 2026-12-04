@@ -135,7 +135,7 @@ struct ScheduleCard: View
     }
 }
 
-struct ManagerHome: View
+struct ManagerHomeScreen: View
 {
     @State
     private var router = Router<ManagerRoute>();
@@ -196,6 +196,14 @@ struct ManagerHome: View
                             ScheduleCard(data: schedule);
                         }
                     }
+                    
+                    HStack
+                    {
+                        Image(systemName: "plus");
+                        Text("Add Assignment")
+                    }
+                    .foregroundStyle(AppColor.primary)
+                    .padding(.vertical, Spacing.lg);
                 }
                 
                 CButton(
@@ -205,7 +213,8 @@ struct ManagerHome: View
                 );
             }
             .navigationDestination(for: ManagerRoute.self, destination: destination)
-            .padding(Spacing.lg);
+            .padding(Spacing.lg)
+            .background(AppColor.background);
         }
         .environment(self.router);
     }
@@ -218,12 +227,12 @@ struct ManagerHome: View
         case .profile:
             ManagerProfileScreen();
         default:
-            ManagerHome();
+            ManagerHomeScreen();
         }
     }
 }
 
 #Preview
 {
-    ManagerHome();
+    ManagerHomeScreen();
 }

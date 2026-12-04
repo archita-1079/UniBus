@@ -6,7 +6,7 @@
 import SwiftUI
 
 /// Manager: add a new bus to the fleet.
-struct AddBusScreen: View
+struct ManagerAddBusScreen: View
 {
     /// One choice in the Driver menu. Build these from your Driver list.
     struct DriverOption: Identifiable, Hashable
@@ -288,7 +288,7 @@ struct AddBusScreen: View
 {
     NavigationStack
     {
-        AddBusScreen(
+        ManagerAddBusScreen(
             drivers: [
                 .init(id: UUID(), name: "Ramesh Kumar"),
                 .init(id: UUID(), name: "Suresh Negi")

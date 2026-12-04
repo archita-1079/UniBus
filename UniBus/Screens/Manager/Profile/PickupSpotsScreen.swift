@@ -194,8 +194,3 @@ private struct PickupSpotInfoCard: View
         }
     }
 }
-
-#Preview
-{
-    PickupSpotsScreen()
-}
