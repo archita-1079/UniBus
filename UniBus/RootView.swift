@@ -22,7 +22,7 @@ struct RootView: View
                 case .unauthenticated:
                     StartScreen();
                 case .student:
-                    StudentHome();
+                    StudentTabView();
                 case .manager:
                     ManagerHome();
                 }
