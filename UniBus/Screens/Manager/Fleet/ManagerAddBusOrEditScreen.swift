@@ -4,13 +4,9 @@
 //
 //  Created by super  charge1 on 30/11/26.
 
-<<<<<<< HEAD:UniBus/Screens/Manager/Fleet/ManagerAddBusOrEditScreen.swift
-/// Manager: add a new bus to the fleet.
-struct ManagerAddBusScreen: View
-=======
 import SwiftUI
-struct AddBusScreen: View
->>>>>>> main:UniBus/Screens/Manager/AddBusScreen.swift
+
+struct ManagerAddBusOrEditScreen: View
 {
     
     let drivers: [Driver];
@@ -159,6 +155,7 @@ struct AddBusScreen: View
             }
         }
     }
+    
     private var pickupSection: some View
     {
         VStack(alignment: .leading, spacing: Spacing.sm)
@@ -235,26 +232,5 @@ struct AddBusScreen: View
             pickupSpotId: spotId,
             status: .active
         ));
-    }
-}
-
-#Preview
-{
-    NavigationStack
-    {
-<<<<<<< HEAD:UniBus/Screens/Manager/Fleet/ManagerAddBusOrEditScreen.swift
-        ManagerAddBusScreen(
-            drivers: [
-                .init(id: UUID(), name: "Ramesh Kumar"),
-                .init(id: UUID(), name: "Suresh Negi")
-            ],
-            pickupSpots: ["Gate 2", "Ground", "Hill University", "Deemed"]
-        );
-=======
-    
-        AddBusScreen(onSave: { bus in
-            print("New bus:", bus.number, bus.plateNumber, bus.model ?? "-");
-        });
->>>>>>> main:UniBus/Screens/Manager/AddBusScreen.swift
     }
 }

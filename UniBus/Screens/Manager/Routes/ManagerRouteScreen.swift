@@ -6,12 +6,7 @@
 
 import SwiftUI
 
-<<<<<<< HEAD:UniBus/Screens/Manager/Routes/ManagerRouteScreen.swift
-/// Manager: list of all routes, with search.
 struct ManagerRoutesScreen: View
-=======
-struct RoutesScreen: View
->>>>>>> main:UniBus/Screens/Manager/RouteScreen.swift
 {
 
     let routes: [Route];
@@ -22,7 +17,7 @@ struct RoutesScreen: View
     private var search = "";
 
     init(
-        routes: [Route] = RoutesScreen.mockRoutes,
+        routes: [Route] = ManagerRoutesScreen.mockRoutes,
         stops: [Stop] = MockData.stops,
         onSelect: @escaping (Route) -> Void = { _ in }
     )
@@ -185,20 +180,4 @@ struct RoutesScreen: View
             .background(isActive ? green.opacity(0.12) : AppColor.background)
             .clipShape(Capsule());
     }
-}
-
-#Preview
-{
-<<<<<<< HEAD:UniBus/Screens/Manager/Routes/ManagerRouteScreen.swift
-    ManagerRoutesScreen(routes: [
-        .init(id: UUID(), code: "R1", from: "Gate 2", to: "Dharampur", stopCount: 8, isActive: true),
-        .init(id: UUID(), code: "R3", from: "Hostel", to: "Station", stopCount: 11, isActive: true),
-        .init(id: UUID(), code: "R7", from: "Parking", to: "Kargi", stopCount: 14, isActive: true),
-        .init(id: UUID(), code: "R2", from: "Parking", to: "Nepali Farm", stopCount: 9, isActive: false)
-    ]);
-=======
-    RoutesScreen(onSelect: { route in
-        print("Selected", route.code, route.name);
-    });
->>>>>>> main:UniBus/Screens/Manager/RouteScreen.swift
 }

@@ -223,14 +223,3 @@ private struct PickupSpotInfoCard: View
         }
     }
 }
-<<<<<<< HEAD:UniBus/Screens/Manager/Profile/PickupSpotsScreen.swift
-=======
-
-#Preview
-{
-    /// Graphic Era's 5 MockData spots with real "Used by N buses" counts
-    PickupSpotsScreen(onChange: { spots in
-        print("Spots:", spots.map(\.name))
-    })
-}
->>>>>>> main:UniBus/Screens/Manager/PickupSpotsScreen.swift
