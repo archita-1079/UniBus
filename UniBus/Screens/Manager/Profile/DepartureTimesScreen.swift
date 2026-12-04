@@ -7,17 +7,18 @@
 
 import SwiftUI
 
+/// One row: the time now, and the saved time it started from (nil for a new row)
 struct DepartureItem: Identifiable
 {
     let id = UUID();
-    var time: Time;
+    var time: TimeOfDay;
     
-    let original: Time?;
+    let original: TimeOfDay?;
 }
 
 extension DepartureItem
 {
-    init(saved time: Time)
+    init(saved time: TimeOfDay)
     {
         self.init(time: time, original: time);
     }
@@ -25,7 +26,8 @@ extension DepartureItem
 
 struct DepartureTimingsScreen: View
 {
-    var onSave: ([Time], Bool) -> Void;
+    /// Called with the new times (same shape as University.departureTimes) and "Notify students"
+    var onSave: ([TimeOfDay], Bool) -> Void;
     
     @Environment(\.dismiss)
     private var dismiss;
@@ -39,21 +41,17 @@ struct DepartureTimingsScreen: View
     @State
     private var editingDate = Date();
     
-    /// Sample data matching the Figma. Replace with the saved times.
+    /// MockData: Graphic Era's saved times — 8:00 AM, 11:00 AM, 4:30 PM, 6:00 PM
     static var defaultDepartures: [DepartureItem]
     {
-        return [
-            DepartureItem(saved: Time(hour: 8, minute: 0)),
-            DepartureItem(saved: Time(hour: 11, minute: 0)),
-            DepartureItem(saved: Time(hour: 16, minute: 0)),   // CHANGED (was 4:30 PM, edited from 4:00 PM)
-            DepartureItem(saved: Time(hour: 18, minute: 0))
-        ];
+        let saved = MockData.universities.first(where: { $0.id == MockData.geuID })?.departureTimes ?? [];
+        return saved.sorted().map { DepartureItem(saved: $0) };
     }
     
     init(
         departures: [DepartureItem] = DepartureTimingsScreen.defaultDepartures,
         studentCount: Int = 42,
-        onSave: @escaping ([Time], Bool) -> Void = { _, _ in }
+        onSave: @escaping ([TimeOfDay], Bool) -> Void = { _, _ in }
     )
     {
         self._departures = State(initialValue: departures);
@@ -311,7 +309,8 @@ struct DepartureTimingsScreen: View
     
     private func save() -> Void
     {
-        self.onSave(self.departures.map { $0.time }, self.notifyStudents);
+        self.onSave(self.departures.map { $0.time }.sorted(), self.notifyStudents);
+        self.dismiss();
     }
     
     private func startEditing(at index: Int) -> Void
@@ -322,16 +321,16 @@ struct DepartureTimingsScreen: View
     
     private func addDeparture() -> Void
     {
-        let last = self.departures.last?.time ?? Time(hour: 8, minute: 0);
-        self.departures.append(DepartureItem(time: Time(hour: min(last.hour + 1, 23), minute: last.minute), original: nil));
+        let last = self.departures.last?.time ?? TimeOfDay(hour: 8, minute: 0);
+        self.departures.append(DepartureItem(time: TimeOfDay(hour: min(last.hour + 1, 23), minute: last.minute), original: nil));
         self.startEditing(at: self.departures.count - 1);
     }
     
     private func saveEdit(at index: Int) -> Void
     {
         let parts = Calendar.current.dateComponents([.hour, .minute], from: self.editingDate);
-        self.departures[index].time = Time(hour: parts.hour ?? 0, minute: parts.minute ?? 0);
-        self.departures.sort { self.minutes(of: $0.time) < self.minutes(of: $1.time) };
+        self.departures[index].time = TimeOfDay(hour: parts.hour ?? 0, minute: parts.minute ?? 0);
+        self.departures.sort { $0.time < $1.time };   // TimeOfDay is Comparable
         self.editingIndex = nil;
     }
     
@@ -341,18 +340,13 @@ struct DepartureTimingsScreen: View
         self.editingIndex = nil;
     }
     
-    private func minutes(of time: Time) -> Int
-    {
-        return time.hour * 60 + time.minute;
-    }
-    
-    private func date(from time: Time) -> Date
+    private func date(from time: TimeOfDay) -> Date
     {
         return Calendar.current.date(bySettingHour: time.hour, minute: time.minute, second: 0, of: Date()) ?? Date();
     }
     
     /// 8:00 AM, 4:30 PM
-    private func text(for time: Time) -> String
+    private func text(for time: TimeOfDay) -> String
     {
         let hour12 = time.hour % 12 == 0 ? 12 : time.hour % 12;
         let minute = String(format: "%02d", time.minute);
@@ -362,7 +356,7 @@ struct DepartureTimingsScreen: View
     /// "Was 4:00 PM" when the time was changed, otherwise nil.
     private func wasText(for item: DepartureItem) -> String?
     {
-        guard let original = item.original, self.minutes(of: original) != self.minutes(of: item.time) else { return nil; }
+        guard let original = item.original, original != item.time else { return nil; }
         return "Was \(self.text(for: original))";
     }
     
@@ -378,9 +372,11 @@ struct DepartureTimingsScreen: View
 
 #Preview
 {
+    /// Starts with Graphic Era's MockData times; edit one to see the "Was …" chip
     NavigationStack
     {
-        DepartureTimingsScreen();
+        DepartureTimingsScreen(onSave: { times, notify in
+            print("Saved:", times.map { String(format: "%02d:%02d", $0.hour, $0.minute) }, "notify:", notify);
+        });
     }
 }
-

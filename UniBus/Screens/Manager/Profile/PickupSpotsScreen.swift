@@ -1,30 +1,55 @@
 //
-//  me.swift
+//  PickupSpotsScreen.swift
 //  UniBus
 //
 //  Created by Super Charge 1 on 01/12/26.
 //
+//  Manager settings: the campus pickup spots shown to students.
+//  Starts from MockData's PickupSpot list; "Used by N buses" counts buses whose pickupSpotId is that spot.
+//
 
 import SwiftUI
 
-struct StopST: Identifiable, Equatable
-{
-    let id = UUID();
-    var name: String;
-}
-
 struct PickupSpotsScreen: View
 {
-    var onBack: () -> Void = {}
-    var onChange: (_ spots: [StopST]) -> Void = { _ in }
+    var onBack: () -> Void
+    /// Called with the full list whenever a spot is added or removed
+    var onChange: (_ spots: [PickupSpot]) -> Void
 
-    /// How many buses use a spot. Replace with a real lookup later.
-    var busCount: (StopST) -> Int = { _ in 0 }
+    /// The university new spots belong to
+    let universityId: University.ID
+    /// Buses used for "Used by N buses" (defaults: MockData buses)
+    let buses: [Bus]
 
     @State private var newSpotName = ""
-    @State private var spots: [StopST] = [
-        
-    ]
+    @State private var spots: [PickupSpot]
+
+    init(
+        spots: [PickupSpot] = PickupSpotsScreen.mockSpots,
+        buses: [Bus] = MockData.buses,
+        universityId: University.ID = MockData.geuID,
+        onBack: @escaping () -> Void = {},
+        onChange: @escaping (_ spots: [PickupSpot]) -> Void = { _ in }
+    )
+    {
+        self._spots = State(initialValue: spots)
+        self.buses = buses
+        self.universityId = universityId
+        self.onBack = onBack
+        self.onChange = onChange
+    }
+
+    /// MockData: Graphic Era's active spots (Ground, Gate 2, Hill University, Silver Jublee, Deemed)
+    static var mockSpots: [PickupSpot]
+    {
+        return MockData.pickupSpots.filter { $0.universityId == MockData.geuID && $0.isActive }
+    }
+
+    /// How many buses use a spot as their pickup spot
+    private func busCount(_ spot: PickupSpot) -> Int
+    {
+        return self.buses.filter { $0.pickupSpotId == spot.id }.count
+    }
 
     var body: some View
     {
@@ -53,30 +78,20 @@ struct PickupSpotsScreen: View
                 .foregroundStyle(AppColor.textSecondary)
 
             // Input Field + Circular Add Button
-            HStack(spacing: Spacing.md)
+            HStack(alignment: .bottom, spacing: Spacing.md)
             {
-                HStack(spacing: Spacing.sm)
-                {
-                    Image(systemName: "location.fill")
-                        .font(.system(size: 20, weight: .medium))
-                        .foregroundStyle(AppColor.textSecondary)
-
-                    TextField("Add a pickup spot", text: $newSpotName)
-                        .font(AppFont.body)
-                        .foregroundStyle(AppColor.navy)
-                        .submitLabel(.done)
-                        .onSubmit
-                        {
-                            addSpot()
-                        }
-                }
-                .padding(.horizontal, Spacing.lg)
-                .frame(height: 54)
-                .background(AppColor.primaryTint.opacity(0.60), in: RoundedRectangle(cornerRadius: Radius.lg))
-                .overlay(
-                    RoundedRectangle(cornerRadius: Radius.lg)
-                        .stroke(AppColor.border, lineWidth: 1)
+                CTextField(
+                    title: "",
+                    placeholder: "Add a pickup spot",
+                    isSecure: false,
+                    text: $newSpotName,
+                    icon: "location.fill"
                 )
+                .submitLabel(.done)
+                .onSubmit
+                {
+                    addSpot()
+                }
 
                 Button(action: addSpot)
                 {
@@ -86,6 +101,7 @@ struct PickupSpotsScreen: View
                         .frame(width: 50, height: 50)
                         .background(AppColor.primary, in: Circle())
                 }
+                .padding(.bottom, 2)
             }
 
             // Pickup Spot Cards
@@ -122,7 +138,7 @@ struct PickupSpotsScreen: View
     }
 
 
-    private func usageText(for spot: StopST) -> String
+    private func usageText(for spot: PickupSpot) -> String
     {
         let count = busCount(spot)
         if count == 0 { return "Not used yet" }
@@ -134,9 +150,22 @@ struct PickupSpotsScreen: View
         let trimmed = newSpotName.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return }
 
+        /// Skip a spot that is already in the list ("ground" = "Ground")
+        guard !spots.contains(where: { $0.name.lowercased() == trimmed.lowercased() }) else
+        {
+            newSpotName = ""
+            return
+        }
+
         withAnimation
         {
-            spots.append(StopST(name: trimmed))
+            spots.append(PickupSpot(
+                id: PickupSpot.ID(),
+                universityId: universityId,
+                name: trimmed,
+                location: nil,
+                isActive: true
+            ))
             newSpotName = ""
         }
     }
@@ -194,3 +223,14 @@ private struct PickupSpotInfoCard: View
         }
     }
 }
+<<<<<<< HEAD:UniBus/Screens/Manager/Profile/PickupSpotsScreen.swift
+=======
+
+#Preview
+{
+    /// Graphic Era's 5 MockData spots with real "Used by N buses" counts
+    PickupSpotsScreen(onChange: { spots in
+        print("Spots:", spots.map(\.name))
+    })
+}
+>>>>>>> main:UniBus/Screens/Manager/PickupSpotsScreen.swift
