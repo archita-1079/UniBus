@@ -301,3 +301,8 @@ struct DepartureTimesSetupScreen: View
     }
 }
 
+#Preview {
+    let router  = Router<AuthRoute>();
+    DepartureTimesSetupScreen()
+        .environment(router);
+}
