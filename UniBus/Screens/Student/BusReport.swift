@@ -5,7 +5,7 @@
 //  Created by super  charge1 on 30/11/26.
 import Foundation
 
-/// How full the bus is (the "Capacity" chips on Add bus info).
+/// How full the bus is the "Capacity"  on Add bus info.
 enum Capacity: CaseIterable
 {
     case empty;
@@ -29,7 +29,7 @@ enum Capacity: CaseIterable
     }
 }
 
-/// When the bus leaves (the "Leaves in" chips on Add bus info).
+/// When the bus leaves 
 enum LeavesIn: CaseIterable
 {
     case now;
