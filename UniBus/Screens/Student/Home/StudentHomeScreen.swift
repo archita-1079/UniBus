@@ -55,25 +55,29 @@ struct StudentHomeScreen: View
                 Button {
                     
                 } label: {
-                    ZStack(alignment: .topTrailing)
+                    
+                    NavigationLink(value: StudentRoute.alert)
                     {
-                        Circle()
-                            .fill(AppColor.warningTint)
-                            .frame(width: 40)
-                            .overlay {
-                                Image(systemName: "bell")
-                                    .foregroundColor(AppColor.textPrimary)
-                                    .scaledToFill()
-                            }
-                        if notificationCount > 0
+                        ZStack(alignment: .topTrailing)
                         {
-                            Text( notificationCount > 99 ? "99+" : "\(notificationCount)")
-                                .font(AppFont.caption)
-                                .foregroundColor(AppColor.surface)
-                                .padding(6)
-                                .background(AppColor.danger)
-                                .clipShape( Circle())
-                                .offset( x: 7, y: -9)
+                            Circle()
+                                .fill(AppColor.warningTint)
+                                .frame(width: 40)
+                                .overlay {
+                                    Image(systemName: "bell")
+                                        .foregroundColor(AppColor.textPrimary)
+                                        .scaledToFill()
+                                }
+                            if notificationCount > 0
+                            {
+                                Text( notificationCount > 99 ? "99+" : "\(notificationCount)")
+                                    .font(AppFont.caption)
+                                    .foregroundColor(AppColor.surface)
+                                    .padding(6)
+                                    .background(AppColor.danger)
+                                    .clipShape( Circle())
+                                    .offset( x: 7, y: -9)
+                            }
                         }
                     }
                 }
@@ -83,7 +87,10 @@ struct StudentHomeScreen: View
             
             Section
             {
-                BusCard(busNumber: 14, busStatus: .ontheway, route: "Rajpur Road -> Campus")
+                NavigationLink(value: StudentRoute.busontheway)
+                {
+                    BusCard(busNumber: 14, busStatus: .ontheway, route: "Rajpur Road -> Campus")
+                }
             } header: {
                 Text("On The Way")
                     .font(AppFont.captionStrong)
@@ -92,7 +99,10 @@ struct StudentHomeScreen: View
             
             Section
             {
-                BusCard(busNumber: 14, busStatus: .boarding, route: "Rajpur Road -> Campus")
+                NavigationLink(value: StudentRoute.busboarding)
+                {
+                    BusCard(busNumber: 14, busStatus: .boarding, route: "Rajpur Road -> Campus")
+                }
             } header: {
                 Text("Boarding")
                     .font(AppFont.captionStrong)
@@ -101,7 +111,10 @@ struct StudentHomeScreen: View
             
             Section
             {
-                BusCard(busNumber: 14, busStatus: .gone, route: "Rajpur Road -> Campus")
+                NavigationLink(value: StudentRoute.busgone)
+                {
+                    BusCard(busNumber: 14, busStatus: .gone, route: "Rajpur Road -> Campus")
+                }
             } header: {
                 Text("Journey Expired")
                     .font(AppFont.captionStrong)
@@ -113,9 +126,13 @@ struct StudentHomeScreen: View
             HStack{
                 Spacer()
                 
-                CButton(text: "Add Bus Info", type: .accent, action: {() -> Void in }, icon: "plus", fullWidth: false)
+                NavigationLink(value: StudentRoute.addbusinfo)
+                {
+                    CButton(text: "Add Bus Info", type: .accent, action: {() -> Void in }, icon: "plus", fullWidth: false)
+                }
             }
         }
+        .buttonStyle(PlainButtonStyle())
         .padding();
     }
 }

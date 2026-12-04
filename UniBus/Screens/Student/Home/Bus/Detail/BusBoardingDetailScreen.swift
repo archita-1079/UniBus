@@ -6,7 +6,7 @@
 //  Created by super  charge1 on 30/11/26.
 import SwiftUI
 
-struct BusDetailScreen: View
+struct BusBoardingDetailScreen: View
 {
     struct StopRow: Identifiable, Hashable
     {
@@ -335,7 +335,7 @@ struct BusDetailScreen: View
     }
 }
 
-extension BusDetailScreen
+extension BusBoardingDetailScreen
 {
     init(
         trip: Trip,
@@ -428,7 +428,7 @@ extension BusDetailScreen
 
 #Preview("Sample values")
 {
-    let stops: [BusDetailScreen.StopRow] = [
+    let stops: [BusBoardingDetailScreen.StopRow] = [
         .init(id: "1", name: "Ground", timeText: "4:20 PM", isBoarding: true, isYourStop: false),
         .init(id: "2", name: "ISBT", timeText: "4:38 PM", isBoarding: false, isYourStop: false),
         .init(id: "3", name: "Rispana", timeText: "4:50 PM", isBoarding: false, isYourStop: false),
@@ -438,7 +438,7 @@ extension BusDetailScreen
 
     return NavigationStack
     {
-        BusDetailScreen(
+        BusBoardingDetailScreen(
             busNumber: "18",
             leavesAtText: "4:20 PM",
             pickupSpot: "Ground",
@@ -455,9 +455,9 @@ extension BusDetailScreen
 {
     NavigationStack
     {
-        if let trip = BusDetailScreen.sampleBoardingTrips.first
+        if let trip = BusBoardingDetailScreen.sampleBoardingTrips.first
         {
-            BusDetailScreen(
+            BusBoardingDetailScreen(
                 trip: trip,
                 onReportSeats: { capacity in print("Seats:", capacity.label); },
                 onAnswerDestination: { agrees in print("Agrees:", agrees); }
@@ -477,7 +477,7 @@ extension BusDetailScreen
     {
         if let trip = MockData.crowdReportedTrips.first(where: { $0.busId == MockData.bus(22).id && $0.day == MockClock.today })
         {
-            BusDetailScreen(trip: trip);
+            BusBoardingDetailScreen(trip: trip);
         }
     }
 }

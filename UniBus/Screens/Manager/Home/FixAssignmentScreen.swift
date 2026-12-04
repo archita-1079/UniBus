@@ -7,7 +7,7 @@
 
 import SwiftUI
 
-struct FixAssignment
+struct FixAssignmentScreen: View
 {
     var body: some View
     {

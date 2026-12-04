@@ -106,9 +106,16 @@ struct ManagerProfileScreen: View
             
             HStack(spacing: Spacing.sm)
             {
-                ManagerProfileItem(icon: "clock", title: "Activity");
-                ManagerProfileItem(icon: "graph.2d", title: "Insights");
+                NavigationLink(value: ManagerRoute.activity)
+                {
+                    ManagerProfileItem(icon: "clock", title: "Activity");
+                }
+                NavigationLink(value: ManagerRoute.insights)
+                {
+                    ManagerProfileItem(icon: "graph.2d", title: "Insights");
+                }
             }
+            
             
             VStack(alignment: .leading)
             {
@@ -116,19 +123,25 @@ struct ManagerProfileScreen: View
                     .font(AppFont.caption)
                     .foregroundStyle(AppColor.textSecondary);
                 
-                ManagerProfileItem(
-                    icon: "clock",
-                    title: "Departure timmings",
-                    subTitle: "8:00 AM • 11:00 AM • 4:30 PM",
-                    showArrow: true
-                );
+                NavigationLink(value: ManagerRoute.departuretimings)
+                {
+                    ManagerProfileItem(
+                        icon: "clock",
+                        title: "Departure timmings",
+                        subTitle: "8:00 AM • 11:00 AM • 4:30 PM",
+                        showArrow: true
+                    );
+                }
                 
-                ManagerProfileItem(
-                    icon: "location",
-                    title: "Pickup spots",
-                    subTitle: "Silver Jublee, Gate 2, Ground, Hill University",
-                    showArrow: true
-                );
+                NavigationLink(value: ManagerRoute.pickupstops)
+                {
+                    ManagerProfileItem(
+                        icon: "location",
+                        title: "Pickup spots",
+                        subTitle: "Silver Jublee, Gate 2, Ground, Hill University",
+                        showArrow: true
+                    );
+                }
             }
             .frame(maxWidth: .infinity, alignment: .leading);
             
@@ -138,19 +151,25 @@ struct ManagerProfileScreen: View
                     .font(AppFont.caption)
                     .foregroundStyle(AppColor.textSecondary);
                 
-                ManagerProfileItem(
-                    icon: "square.and.arrow.up",
-                    title: "Upload Excel Sheets",
-                    subTitle: "Add more or replace with new sheets",
-                    showArrow: true
-                );
+                NavigationLink(value: ManagerRoute.uploadexcel)
+                {
+                    ManagerProfileItem(
+                        icon: "square.and.arrow.up",
+                        title: "Upload Excel Sheets",
+                        subTitle: "Add more or replace with new sheets",
+                        showArrow: true
+                    );
+                }
                 
-                ManagerProfileItem(
-                    icon: "square.and.arrow.down",
-                    title: "Export",
-                    subTitle: "Schedules and report • CSV or PDF",
-                    showArrow: true
-                );
+                NavigationLink(value: ManagerRoute.exportexcel)
+                {
+                    ManagerProfileItem(
+                        icon: "square.and.arrow.down",
+                        title: "Export",
+                        subTitle: "Schedules and report • CSV or PDF",
+                        showArrow: true
+                    );
+                }
             }
             .frame(maxWidth: .infinity, alignment: .leading);
             
@@ -160,27 +179,35 @@ struct ManagerProfileScreen: View
                     .font(AppFont.caption)
                     .foregroundStyle(AppColor.textSecondary);
                 
-                ManagerProfileItem(
-                    icon: "person.2",
-                    title: "Create New Transport Manager",
-                    showArrow: true
-                );
+                NavigationLink(value: ManagerRoute.createnewmanager)
+                {
+                    ManagerProfileItem(
+                        icon: "person.2",
+                        title: "Create New Transport Manager",
+                        showArrow: true
+                    );
+                }
             }
             .frame(maxWidth: .infinity, alignment: .leading);
             
             Spacer();
             
         }
+        .buttonStyle(PlainButtonStyle())
         .navigationBarTitleDisplayMode(.large)
         .navigationTitle("Profile")
         .toolbar
         {
             ToolbarItem(placement: .topBarTrailing)
             {
+                
                 Button(action: {
                     
                 }) {
-                    Image(systemName: "gear");
+                    NavigationLink(value: ManagerRoute.settings)
+                    {
+                        Image(systemName: "gear");
+                    }
                 }
             }
         }

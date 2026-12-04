@@ -9,6 +9,8 @@ import SwiftUI
 
 struct ManagerTabView: View
 {
+    @State private var router = Router<ManagerRoute> ();
+    
     var body: some View {
         
         NavigationStack
@@ -24,6 +26,7 @@ struct ManagerTabView: View
             .navigationDestination(for: ManagerRoute.self, destination: self.destination)
             .tint(AppColor.primary)
         }
+        .environment(router)
     }
     
     @ViewBuilder
@@ -33,6 +36,44 @@ struct ManagerTabView: View
         {
         case .profile:
             ManagerProfileScreen();
+        case .fixassignment:
+            FixAssignmentScreen()
+        case .editassignment:
+            AddOrEditAssignmentScreen(type: .add)
+       // case .assignbus:
+            
+        case . route:
+            ManagerRoutesScreen()
+        case .routedetail:
+            ManagerRouteDetailScreen()
+        case .newroute:
+            ManagerRouteAddNewOrEditScreen()
+        case .fleet:
+            ManagerFleetScreen()
+        case .busdetail:
+            ManagerBusDetailScreen()
+        case .addbus:
+            ManagerAddBusOrEditScreen()
+        //case .review:
+            
+        case .createnewmanager:
+            CreateNewManagerScreen()
+        case .insights:
+            InsightsScreen()
+        case .activity:
+            ManagerActivityScreen()
+        case .settings:
+            ManagerSettingsScreen()
+        case .departuretimings:
+            DepartureTimingsScreen()
+        case .pickupstops:
+            PickupSpotsScreen()
+        case .uploadexcel:
+            ManagerUploadSheets()
+        case .exportexcel:
+            ManagerExportScreen()
+        case .changepassword:
+            ManagerChangePasswordScreen()
         default:
             ManagerHomeScreen();
         }

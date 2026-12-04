@@ -151,10 +151,13 @@ struct ManagerRoutesScreen: View
                 Spacer();
 
                 self.statusTag(isActive: isActive);
-
-                Image(systemName: "chevron.right")
-                    .font(.system(size: 13, weight: .semibold))
-                    .foregroundStyle(AppColor.textSecondary);
+                
+                NavigationLink(value: ManagerRoute.routedetail)
+                {
+                    Image(systemName: "chevron.right")
+                        .font(.system(size: 13, weight: .semibold))
+                        .foregroundStyle(AppColor.textSecondary);
+                }
             }
             .padding(Spacing.md)
             .background(AppColor.surface)
@@ -164,6 +167,7 @@ struct ManagerRoutesScreen: View
                     .stroke(AppColor.border, lineWidth: 1)
             )
             .opacity(isActive ? 1 : 0.6);
+                
         }
         .buttonStyle(.plain);
     }

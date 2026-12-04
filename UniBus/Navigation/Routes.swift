@@ -45,22 +45,20 @@ enum StudentRoute: Hashable
 
 enum ManagerRoute: Hashable
 {
-    case home;
+    case profile;
     case fixassignment;
     case editassignment;
     case assignbus;
     
-    case routes;
+    case route;
     case routedetail;
     case newroute;
     
-    case fleetanddriver;
+    case fleet;
     case busdetail;
     case addbus;
     
     case review;
-    
-    case profile;
     case createnewmanager;
     case insights;
     case activity;
@@ -68,5 +66,6 @@ enum ManagerRoute: Hashable
     case departuretimings;
     case pickupstops;
     case uploadexcel;
+    case exportexcel;
     case changepassword;
 }

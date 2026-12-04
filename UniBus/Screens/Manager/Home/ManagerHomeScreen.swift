@@ -34,33 +34,36 @@ struct ConflictBanner: View
 
     var body: some View
     {
-        HStack(spacing: Spacing.sm)
+        NavigationLink(value: ManagerRoute.fixassignment)
         {
-            Image(systemName: "exclamationmark.triangle")
-                .font(AppFont.caption);
-
-            Text(issue)
-                .font(AppFont.caption)
-                .multilineTextAlignment(.leading)
-                .frame(maxWidth: .infinity, alignment: .leading);
-
-            Button(action: {
+            HStack(spacing: Spacing.sm)
+            {
+                Image(systemName: "exclamationmark.triangle")
+                    .font(AppFont.caption);
                 
-            }) {
-                Text("Fix")
-                    .font(AppFont.bodyStrong)
-                    .padding(.horizontal, Spacing.xs);
+                Text(issue)
+                    .font(AppFont.caption)
+                    .multilineTextAlignment(.leading)
+                    .frame(maxWidth: .infinity, alignment: .leading);
+                
+                Button(action: {
+                    
+                }) {
+                    Text("Fix")
+                        .font(AppFont.bodyStrong)
+                        .padding(.horizontal, Spacing.xs);
+                }
+                .buttonStyle(.plain)
             }
-            .buttonStyle(.plain)
+            .foregroundStyle(AppColor.danger)
+            .background(
+                AppColor.dangerTint,
+                in: RoundedRectangle(
+                    cornerRadius: Radius.md,
+                    style: .continuous
+                )
+            );
         }
-        .foregroundStyle(AppColor.danger)
-        .background(
-            AppColor.dangerTint,
-            in: RoundedRectangle(
-                cornerRadius: Radius.md,
-                style: .continuous
-            )
-        );
     }
 }
 
@@ -195,13 +198,16 @@ struct ManagerHomeScreen: View
                     }
                 }
                 
-                HStack
+                NavigationLink(value: ManagerRoute.editassignment)
                 {
-                    Image(systemName: "plus");
-                    Text("Add Assignment")
+                    HStack
+                    {
+                        Image(systemName: "plus");
+                        Text("Add Assignment")
+                    }
+                    .foregroundStyle(AppColor.primary)
+                    .padding(.vertical, Spacing.lg);
                 }
-                .foregroundStyle(AppColor.primary)
-                .padding(.vertical, Spacing.lg);
             }
             
             CButton(
