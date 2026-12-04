@@ -7,20 +7,38 @@
 
 import SwiftUI
 
-struct Spot: Identifiable, Hashable {
-    let id = UUID()
-    var name: String
-}
-
+/// Manager setup, step 2 of 3: places on campus where students board.
 struct PickupSpotsSetupScreen: View
 {
     @Environment(Router<AuthRoute>.self) private var router;
-    
+
+    /// The university new spots belong to
+    let universityId: University.ID;
+    /// Called with the spots when "Continue" is tapped (same shape as MockData.pickupSpots)
+    var onContinue: ([PickupSpot]) -> Void;
+
     @State private var newSpotName = ""
-    @State private var spots: [Spot] = []
+    @State private var spots: [PickupSpot]
 
     private let totalSteps = 3
     private let currentStep = 2
+
+    init(
+        spots: [PickupSpot] = PickupSpotsSetupScreen.mockSpots,
+        universityId: University.ID = MockData.geuID,
+        onContinue: @escaping ([PickupSpot]) -> Void = { _ in }
+    )
+    {
+        self._spots = State(initialValue: spots);
+        self.universityId = universityId;
+        self.onContinue = onContinue;
+    }
+
+    /// MockData: Graphic Era's active spots (Ground, Gate 2, Hill University, Silver Jublee, Deemed)
+    static var mockSpots: [PickupSpot]
+    {
+        return MockData.pickupSpots.filter { $0.universityId == MockData.geuID && $0.isActive };
+    }
 
     var body: some View
     {
@@ -100,7 +118,7 @@ struct PickupSpotsSetupScreen: View
             {
                 VStack(spacing: Spacing.md)
                 {
-                    ForEach(spots, id: \.self)
+                    ForEach(spots)
                     { spot in
                         PickupSpotRowCard(
                             name: spot.name,
@@ -119,6 +137,8 @@ struct PickupSpotsSetupScreen: View
                 text: "Continue",
                 type: .primary,
                 action: {
+                    /// Hand the spots back, then go to step 3
+                    self.onContinue(self.spots);
                     self.router.push(.uploadsheets);
                 }
             )
@@ -136,9 +156,22 @@ struct PickupSpotsSetupScreen: View
         let trimmed = newSpotName.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return }
 
+        /// Skip a spot that is already in the list ("ground" = "Ground")
+        guard !spots.contains(where: { $0.name.lowercased() == trimmed.lowercased() }) else
+        {
+            newSpotName = ""
+            return
+        }
+
         withAnimation
         {
-            spots.append(.init(name: trimmed));
+            spots.append(PickupSpot(
+                id: PickupSpot.ID(),
+                universityId: universityId,
+                name: trimmed,
+                location: nil,
+                isActive: true
+            ));
             newSpotName = ""
         }
     }
@@ -180,6 +213,19 @@ private struct PickupSpotRowCard: View
             RoundedRectangle(cornerRadius: Radius.lg)
                 .stroke(AppColor.border, lineWidth: 1)
         )
-        
+        /// Long-press to remove (keeps the card looking the same)
+        .contextMenu
+        {
+            Button("Remove", systemImage: "trash", role: .destructive, action: onDelete)
+        }
     }
+}
+
+#Preview
+{
+    /// Starts with Graphic Era's 5 MockData spots
+    PickupSpotsSetupScreen(onContinue: { spots in
+        print("Spots:", spots.map(\.name));
+    })
+    .environment(Router<AuthRoute>());
 }
