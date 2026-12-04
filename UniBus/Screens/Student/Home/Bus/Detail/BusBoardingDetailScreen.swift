@@ -1,34 +1,30 @@
+
 //
-//  BusDetailScreen.swift
+//  busDetailScreen.swift
 //  UniBus
 //
-
+//  Created by super  charge1 on 30/11/26.
 import SwiftUI
 
-/// Detail · Boarding: a bus waiting at the pickup spot.
-struct BusBoardingDetailScreen: View
+struct BusDetailScreen: View
 {
-    /// One line of the stop list.
     struct StopRow: Identifiable, Hashable
     {
         let id: String;
         let name: String;
-        let timeText: String; /// "4:38 PM"
+        let timeText: String;
         let isBoarding: Bool;
         let isYourStop: Bool;
     }
 
     let busNumber: String;
-    let leavesAtText: String; /// "4:20 PM"
+    let leavesAtText: String;
     let pickupSpot: String;
     let stops: [StopRow];
-
-    /// When the seats were last reported. nil hides the "3 min ago" text.
     let seatsReportedAt: Date?;
-
-    /// "Dharampur" for "Heading to Dharampur?". nil hides the card.
     let destinationQuestion: String?;
     let agreeCount: Int;
+    let now: Date;
 
     var onReportSeats: (Capacity) -> Void;
     var onAnswerDestination: (Bool) -> Void;
@@ -51,6 +47,7 @@ struct BusBoardingDetailScreen: View
         seatsReportedAt: Date?,
         destinationQuestion: String?,
         agreeCount: Int,
+        now: Date = Date(),
         onReportSeats: @escaping (Capacity) -> Void = { _ in },
         onAnswerDestination: @escaping (Bool) -> Void = { _ in },
         onOpenPickup: @escaping () -> Void = {}
@@ -64,6 +61,7 @@ struct BusBoardingDetailScreen: View
         self.seatsReportedAt = seatsReportedAt;
         self.destinationQuestion = destinationQuestion;
         self.agreeCount = agreeCount;
+        self.now = now;
         self.onReportSeats = onReportSeats;
         self.onAnswerDestination = onAnswerDestination;
         self.onOpenPickup = onOpenPickup;
@@ -102,8 +100,6 @@ struct BusBoardingDetailScreen: View
         .animation(.easeInOut(duration: 0.2), value: self.hasAnswered);
     }
 
-    // MARK: - Header
-
     private var header: some View
     {
         ZStack
@@ -129,9 +125,6 @@ struct BusBoardingDetailScreen: View
             }
         }
     }
-
-    // MARK: - Boarding card
-
     private var boardingCard: some View
     {
         VStack(alignment: .leading, spacing: Spacing.xs)
@@ -152,7 +145,6 @@ struct BusBoardingDetailScreen: View
         .cornerRadius(Radius.xl);
     }
 
-    // MARK: - Pickup row
 
     private var pickupRow: some View
     {
@@ -186,8 +178,6 @@ struct BusBoardingDetailScreen: View
         }
         .buttonStyle(.plain);
     }
-
-    // MARK: - Stop list
 
     private var stopList: some View
     {
@@ -250,7 +240,6 @@ struct BusBoardingDetailScreen: View
         }
     }
 
-    // MARK: - Seats
 
     private var seatsSection: some View
     {
@@ -266,7 +255,7 @@ struct BusBoardingDetailScreen: View
 
                 if let date = self.seatsReportedAt
                 {
-                    Text(Self.relativeText(for: date))
+                    Text(Self.relativeText(for: date, now: self.now))
                         .font(AppFont.caption)
                         .foregroundStyle(AppColor.textSecondary);
                 }
@@ -280,9 +269,6 @@ struct BusBoardingDetailScreen: View
             );
         }
     }
-
-    // MARK: - Destination question
-
     private func destinationCard(_ destination: String) -> some View
     {
         VStack(alignment: .leading, spacing: Spacing.md)
@@ -334,26 +320,115 @@ struct BusBoardingDetailScreen: View
         );
     }
 
-    // MARK: - Actions
-
     private func answer(_ isYes: Bool) -> Void
     {
         self.hasAnswered = true;
         self.onAnswerDestination(isYes);
     }
 
-    private static func relativeText(for date: Date) -> String
+    private static func relativeText(for date: Date, now: Date) -> String
     {
-        if Date().timeIntervalSince(date) < 60 { return "Just now"; }
+        if now.timeIntervalSince(date) < 60 { return "Just now"; }
         let formatter = RelativeDateTimeFormatter();
         formatter.unitsStyle = .short;
-        return formatter.localizedString(for: date, relativeTo: Date());
+        return formatter.localizedString(for: date, relativeTo: now);
     }
 }
 
-#Preview
+extension BusDetailScreen
 {
-    let stops: [BusBoardingDetailScreen.StopRow] = [
+    init(
+        trip: Trip,
+        student: User? = MockData.sampleStudent,
+        onReportSeats: @escaping (Capacity) -> Void = { _ in },
+        onAnswerDestination: @escaping (Bool) -> Void = { _ in },
+        onOpenPickup: @escaping () -> Void = {}
+    )
+    {
+        let bus = MockData.busById[trip.busId];
+        let route = trip.routeId.flatMap { MockData.routeById[$0] };
+        let destination = route?.destinationStopId.flatMap { MockData.stopById[$0] };
+
+        var homeStopId: Stop.ID? = nil;
+        if let student = student, case .student(let profile) = student.profile
+        {
+            homeStopId = profile.homeStopID;
+        }
+        let orderedStops = (route?.stops ?? []).sorted { $0.sequence < $1.sequence };
+        let rows = orderedStops.enumerated().map { (index, routeStop) -> StopRow in
+            let time = trip.scheduledDeparture.addingTimeInterval(Double(routeStop.offsetMinutes) * 60);
+            return StopRow(
+                id: routeStop.stopId.description,
+                name: MockData.stopById[routeStop.stopId]?.name ?? "Unknown stop",
+                timeText: Self.timeText(time),
+                isBoarding: index == 0,
+                isYourStop: routeStop.stopId == homeStopId
+            );
+        };
+        let agree = MockData.reports.filter { report in
+            guard report.tripId == trip.id, report.status != .expired, report.status != .disputed else { return false }
+            switch(report.pyload)
+            {
+            case .destination(let stopId):
+                return stopId == destination?.id;
+            case .confirmDestination(let agrees):
+                return agrees;
+            case .confirmRoute(_, let agrees):
+                return agrees;
+            case .seats:
+                return false;
+            }
+        }.count;
+
+        self.init(
+            busNumber: String(format: "%02d", bus?.number ?? 0),
+            leavesAtText: Self.timeText(trip.scheduledDeparture),
+            pickupSpot: MockData.pickupSpots.first(where: { $0.id == trip.pickupSpotId })?.name ?? "Not set",
+            stops: rows,
+            seats: trip.seatLevel.map { Self.capacity($0) },
+            seatsReportedAt: trip.seatLevelUpdatedAt,
+            destinationQuestion: destination?.name,
+            agreeCount: agree,
+            now: MockClock.now,
+            onReportSeats: onReportSeats,
+            onAnswerDestination: onAnswerDestination,
+            onOpenPickup: onOpenPickup
+        );
+    }
+    private static func timeText(_ date: Date) -> String
+    {
+        let formatter = DateFormatter();
+        formatter.calendar = MockClock.calendar;
+        formatter.timeZone = MockClock.calendar.timeZone;
+        formatter.dateFormat = "h:mm a";
+        return formatter.string(from: date);
+    }
+
+    private static func capacity(_ level: SeatLevel) -> Capacity
+    {
+        switch(level)
+        {
+        case .empty:
+            return .empty;
+        case .some:
+            return .some;
+        case .almostFull:
+            return .almostFull;
+        case .full:
+            return .full;
+        }
+    }
+    static var sampleBoardingTrips: [Trip]
+    {
+        return MockData.todayTrips.filter {
+            $0.universityId == MockData.geuID && $0.phase == .boarding && $0.routeId != nil
+        };
+    }
+}
+
+#Preview("Sample values")
+{
+    let stops: [BusDetailScreen.StopRow] = [
         .init(id: "1", name: "Ground", timeText: "4:20 PM", isBoarding: true, isYourStop: false),
         .init(id: "2", name: "ISBT", timeText: "4:38 PM", isBoarding: false, isYourStop: false),
         .init(id: "3", name: "Rispana", timeText: "4:50 PM", isBoarding: false, isYourStop: false),
@@ -363,7 +438,7 @@ struct BusBoardingDetailScreen: View
 
     return NavigationStack
     {
-        BusBoardingDetailScreen(
+        BusDetailScreen(
             busNumber: "18",
             leavesAtText: "4:20 PM",
             pickupSpot: "Ground",
@@ -376,3 +451,33 @@ struct BusBoardingDetailScreen: View
     }
 }
 
+#Preview("MockData · first boarding bus")
+{
+    NavigationStack
+    {
+        if let trip = BusDetailScreen.sampleBoardingTrips.first
+        {
+            BusDetailScreen(
+                trip: trip,
+                onReportSeats: { capacity in print("Seats:", capacity.label); },
+                onAnswerDestination: { agrees in print("Agrees:", agrees); }
+            );
+        }
+        else
+        {
+            Text("No boarding trips in MockData");
+        }
+    }
+}
+
+#Preview("MockData · Bus 22 (crowd reported)")
+{
+
+    NavigationStack
+    {
+        if let trip = MockData.crowdReportedTrips.first(where: { $0.busId == MockData.bus(22).id && $0.day == MockClock.today })
+        {
+            BusDetailScreen(trip: trip);
+        }
+    }
+}
