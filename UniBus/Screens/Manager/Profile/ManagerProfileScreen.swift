@@ -184,7 +184,8 @@ struct ManagerProfileScreen: View
                 }
             }
         }
-        .padding(Spacing.lg);
+        .padding(Spacing.lg)
+        .background(AppColor.background);
     }
 }
 

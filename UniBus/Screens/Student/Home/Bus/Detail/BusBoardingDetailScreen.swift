@@ -1,0 +1,378 @@
+//
+//  BusDetailScreen.swift
+//  UniBus
+//
+
+import SwiftUI
+
+/// Detail · Boarding: a bus waiting at the pickup spot.
+struct BusBoardingDetailScreen: View
+{
+    /// One line of the stop list.
+    struct StopRow: Identifiable, Hashable
+    {
+        let id: String;
+        let name: String;
+        let timeText: String; /// "4:38 PM"
+        let isBoarding: Bool;
+        let isYourStop: Bool;
+    }
+
+    let busNumber: String;
+    let leavesAtText: String; /// "4:20 PM"
+    let pickupSpot: String;
+    let stops: [StopRow];
+
+    /// When the seats were last reported. nil hides the "3 min ago" text.
+    let seatsReportedAt: Date?;
+
+    /// "Dharampur" for "Heading to Dharampur?". nil hides the card.
+    let destinationQuestion: String?;
+    let agreeCount: Int;
+
+    var onReportSeats: (Capacity) -> Void;
+    var onAnswerDestination: (Bool) -> Void;
+    var onOpenPickup: () -> Void;
+
+    @Environment(\.dismiss)
+    private var dismiss;
+
+    @State
+    private var seats: Capacity?;
+    @State
+    private var hasAnswered = false;
+
+    init(
+        busNumber: String,
+        leavesAtText: String,
+        pickupSpot: String,
+        stops: [StopRow],
+        seats: Capacity?,
+        seatsReportedAt: Date?,
+        destinationQuestion: String?,
+        agreeCount: Int,
+        onReportSeats: @escaping (Capacity) -> Void = { _ in },
+        onAnswerDestination: @escaping (Bool) -> Void = { _ in },
+        onOpenPickup: @escaping () -> Void = {}
+    )
+    {
+        self.busNumber = busNumber;
+        self.leavesAtText = leavesAtText;
+        self.pickupSpot = pickupSpot;
+        self.stops = stops;
+        self._seats = State(initialValue: seats);
+        self.seatsReportedAt = seatsReportedAt;
+        self.destinationQuestion = destinationQuestion;
+        self.agreeCount = agreeCount;
+        self.onReportSeats = onReportSeats;
+        self.onAnswerDestination = onAnswerDestination;
+        self.onOpenPickup = onOpenPickup;
+    }
+
+    var body: some View
+    {
+        VStack(spacing: Spacing.md)
+        {
+            self.header;
+
+            ScrollView
+            {
+                VStack(alignment: .leading, spacing: Spacing.lg)
+                {
+                    self.boardingCard;
+                    self.pickupRow;
+                    self.stopList;
+                    self.seatsSection;
+
+                    if let destination = self.destinationQuestion, !self.hasAnswered
+                    {
+                        self.destinationCard(destination)
+                            .transition(.opacity);
+                    }
+                }
+                .padding(.bottom, Spacing.lg);
+            }
+            .scrollIndicators(.hidden);
+        }
+        .padding(.horizontal, Spacing.lg)
+        .padding(.top, Spacing.sm)
+        .background(AppColor.surface.ignoresSafeArea())
+        .navigationBarBackButtonHidden(true)
+        .toolbar(.hidden, for: .navigationBar)
+        .animation(.easeInOut(duration: 0.2), value: self.hasAnswered);
+    }
+
+    // MARK: - Header
+
+    private var header: some View
+    {
+        ZStack
+        {
+            Text("Bus \(self.busNumber)")
+                .font(AppFont.title)
+                .foregroundStyle(AppColor.textPrimary);
+
+            HStack
+            {
+                Spacer();
+
+                ShareLink(item: "Bus \(self.busNumber) leaves \(self.pickupSpot) about \(self.leavesAtText)")
+                {
+                    Image(systemName: "square.and.arrow.up")
+                        .font(.system(size: 14, weight: .semibold))
+                        .foregroundStyle(AppColor.navy)
+                        .frame(width: 36, height: 36)
+                        .background(AppColor.background)
+                        .clipShape(Circle());
+                }
+                .accessibilityLabel("Share");
+            }
+        }
+    }
+
+    // MARK: - Boarding card
+
+    private var boardingCard: some View
+    {
+        VStack(alignment: .leading, spacing: Spacing.xs)
+        {
+            Text("Boarding now")
+                .font(AppFont.captionStrong)
+                .foregroundStyle(AppColor.navy.opacity(0.7));
+
+            Text("Leaves about \(self.leavesAtText)")
+                .font(.system(size: 28, weight: .bold))
+                .foregroundStyle(AppColor.navy)
+                .minimumScaleFactor(0.8)
+                .lineLimit(1);
+        }
+        .padding(Spacing.lg)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(AppColor.accent.opacity(0.35))
+        .cornerRadius(Radius.xl);
+    }
+
+    // MARK: - Pickup row
+
+    private var pickupRow: some View
+    {
+        Button
+        {
+            self.onOpenPickup();
+        } label: {
+            HStack(spacing: Spacing.md)
+            {
+                Image(systemName: "mappin.and.ellipse")
+                    .font(.system(size: 16, weight: .semibold))
+                    .foregroundStyle(AppColor.navy)
+                    .frame(width: 44, height: 44)
+                    .background(AppColor.accent)
+                    .clipShape(Circle());
+
+                Text("Pickup spot · \(self.pickupSpot)")
+                    .font(AppFont.bodyStrong)
+                    .foregroundStyle(AppColor.textPrimary);
+
+                Spacer();
+
+                Image(systemName: "figure.walk")
+                    .foregroundStyle(AppColor.primary);
+            }
+            .padding(Spacing.md)
+            .overlay(
+                RoundedRectangle(cornerRadius: Radius.lg)
+                    .stroke(AppColor.border, lineWidth: 1)
+            );
+        }
+        .buttonStyle(.plain);
+    }
+
+    // MARK: - Stop list
+
+    private var stopList: some View
+    {
+        VStack(spacing: Spacing.md)
+        {
+            ForEach(self.stops)
+            { stop in
+                HStack(spacing: Spacing.md)
+                {
+                    self.dot(for: stop)
+                        .frame(width: 18);
+
+                    Text(stop.isBoarding ? "Board here · \(stop.name)" : stop.name)
+                        .font(stop.isBoarding || stop.isYourStop ? AppFont.bodyStrong : AppFont.body)
+                        .foregroundStyle(AppColor.textPrimary);
+
+                    Spacer();
+
+                    if stop.isYourStop
+                    {
+                        Text("Your stop")
+                            .font(AppFont.captionStrong)
+                            .foregroundStyle(AppColor.surface)
+                            .padding(.horizontal, Spacing.sm)
+                            .padding(.vertical, Spacing.xs)
+                            .background(AppColor.primary)
+                            .clipShape(Capsule());
+                    }
+
+                    Text(stop.isBoarding ? stop.timeText : "~\(stop.timeText)")
+                        .font(AppFont.body)
+                        .foregroundStyle(AppColor.textSecondary)
+                        .monospacedDigit();
+                }
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func dot(for stop: StopRow) -> some View
+    {
+        if stop.isBoarding
+        {
+            Circle()
+                .fill(AppColor.accent)
+                .overlay(Circle().stroke(AppColor.navy, lineWidth: 2))
+                .frame(width: 16, height: 16);
+        }
+        else if stop.isYourStop
+        {
+            Circle()
+                .fill(AppColor.primary)
+                .frame(width: 16, height: 16);
+        }
+        else
+        {
+            Circle()
+                .stroke(AppColor.textSecondary, lineWidth: 1.5)
+                .frame(width: 10, height: 10);
+        }
+    }
+
+    // MARK: - Seats
+
+    private var seatsSection: some View
+    {
+        VStack(alignment: .leading, spacing: Spacing.sm)
+        {
+            HStack
+            {
+                Text("Seats")
+                    .font(AppFont.headline)
+                    .foregroundStyle(AppColor.textPrimary);
+
+                Spacer();
+
+                if let date = self.seatsReportedAt
+                {
+                    Text(Self.relativeText(for: date))
+                        .font(AppFont.caption)
+                        .foregroundStyle(AppColor.textSecondary);
+                }
+            }
+
+            ChoicePills(
+                options: Capacity.allCases,
+                title: { $0.label },
+                selection: self.$seats,
+                onSelect: { capacity in self.onReportSeats(capacity); }
+            );
+        }
+    }
+
+    // MARK: - Destination question
+
+    private func destinationCard(_ destination: String) -> some View
+    {
+        VStack(alignment: .leading, spacing: Spacing.md)
+        {
+            VStack(alignment: .leading, spacing: 2)
+            {
+                Text("Heading to \(destination)?")
+                    .font(AppFont.headline)
+                    .foregroundStyle(AppColor.textPrimary);
+
+                Text(self.agreeCount == 1 ? "1 student agrees" : "\(self.agreeCount) students agree")
+                    .font(AppFont.caption)
+                    .foregroundStyle(AppColor.textSecondary);
+            }
+
+            HStack(spacing: Spacing.sm)
+            {
+                CButton(
+                    text: "Yes",
+                    type: .primary,
+                    action: { () -> Void in self.answer(true) }
+                );
+
+                Button
+                {
+                    self.answer(false);
+                } label: {
+                    Text("No, elsewhere")
+                        .font(AppFont.headline)
+                        .foregroundStyle(AppColor.textPrimary)
+                        .padding(Spacing.lg)
+                        .frame(maxWidth: .infinity)
+                        .background(AppColor.surface)
+                        .cornerRadius(Radius.lg)
+                        .overlay(
+                            RoundedRectangle(cornerRadius: Radius.lg)
+                                .stroke(AppColor.border, lineWidth: 1)
+                        );
+                }
+                .buttonStyle(.plain);
+            }
+        }
+        .padding(Spacing.lg)
+        .background(AppColor.accent.opacity(0.12))
+        .cornerRadius(Radius.xl)
+        .overlay(
+            RoundedRectangle(cornerRadius: Radius.xl)
+                .stroke(AppColor.accent.opacity(0.5), lineWidth: 1)
+        );
+    }
+
+    // MARK: - Actions
+
+    private func answer(_ isYes: Bool) -> Void
+    {
+        self.hasAnswered = true;
+        self.onAnswerDestination(isYes);
+    }
+
+    private static func relativeText(for date: Date) -> String
+    {
+        if Date().timeIntervalSince(date) < 60 { return "Just now"; }
+        let formatter = RelativeDateTimeFormatter();
+        formatter.unitsStyle = .short;
+        return formatter.localizedString(for: date, relativeTo: Date());
+    }
+}
+
+#Preview
+{
+    let stops: [BusBoardingDetailScreen.StopRow] = [
+        .init(id: "1", name: "Ground", timeText: "4:20 PM", isBoarding: true, isYourStop: false),
+        .init(id: "2", name: "ISBT", timeText: "4:38 PM", isBoarding: false, isYourStop: false),
+        .init(id: "3", name: "Rispana", timeText: "4:50 PM", isBoarding: false, isYourStop: false),
+        .init(id: "4", name: "Rajpur Road", timeText: "4:58 PM", isBoarding: false, isYourStop: true),
+        .init(id: "5", name: "Dharampur", timeText: "5:05 PM", isBoarding: false, isYourStop: false)
+    ];
+
+    return NavigationStack
+    {
+        BusBoardingDetailScreen(
+            busNumber: "18",
+            leavesAtText: "4:20 PM",
+            pickupSpot: "Ground",
+            stops: stops,
+            seats: .some,
+            seatsReportedAt: Date().addingTimeInterval(-180),
+            destinationQuestion: "Dharampur",
+            agreeCount: 4
+        );
+    }
+}
+

@@ -82,7 +82,7 @@ struct CTextField: View {
                         lineWidth: CGFloat(self.isFocused ? 2 : 1)
                     )
             )
-            .background(self.isFocused ? .clear : AppColor.background)
+            .background(AppColor.surface)
             .cornerRadius(Radius.lg)
             .animation(.easeInOut(duration: 0.25), value: self.isFocused);
         }

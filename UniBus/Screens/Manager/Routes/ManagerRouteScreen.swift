@@ -3,29 +3,43 @@
 //  UniBus
 //
 //  Created by super  charge1 on 30/11/26.
+
 import SwiftUI
 
-/// Manager: list of all routes, with search.
-struct RoutesScreen: View
+struct ManagerRoutesScreen: View
 {
-    /// One card in the list. Build these from your Route model.
-    struct RouteRow: Identifiable, Hashable
-    {
-        let id: UUID;
-        let code: String;      /// "R1"
-        let from: String;      /// "Gate 2"
-        let to: String;        /// "Dharampur"
-        let stopCount: Int;
-        let isActive: Bool;
-    }
 
-    let routes: [RouteRow];
-    var onSelect: (RouteRow) -> Void = { _ in };
+    let routes: [Route];
+    let stops: [Stop];
+    var onSelect: (Route) -> Void;
 
     @State
     private var search = "";
 
-    private var filtered: [RouteRow]
+    init(
+        routes: [Route] = ManagerRoutesScreen.mockRoutes,
+        stops: [Stop] = MockData.stops,
+        onSelect: @escaping (Route) -> Void = { _ in }
+    )
+    {
+        self.routes = routes;
+        self.stops = stops;
+        self.onSelect = onSelect;
+    }
+
+    static var mockRoutes: [Route]
+    {
+        return MockData.routes
+            .filter { $0.universityId == MockData.geuID }
+            .sorted { (Int($0.code.filter(\.isNumber)) ?? 0) < (Int($1.code.filter(\.isNumber)) ?? 0) };
+    }
+
+    private func stopName(_ id: Stop.ID?) -> String
+    {
+        return self.stops.first(where: { $0.id == id })?.name ?? "?";
+    }
+
+    private var filtered: [Route]
     {
         let text = self.search.trimmingCharacters(in: .whitespaces).lowercased();
         if text.isEmpty { return self.routes; }
@@ -33,24 +47,24 @@ struct RoutesScreen: View
         return self.routes.filter
         { route in
             return route.code.lowercased().contains(text)
-                || route.from.lowercased().contains(text)
-                || route.to.lowercased().contains(text);
+                || route.name.lowercased().contains(text)
+                || route.stops.contains { self.stopName($0.stopId).lowercased().contains(text) };
         };
     }
 
     var body: some View
     {
-        VStack(alignment: .leading, spacing: Spacing.lg)
+        ScrollView
         {
-            Text("Routes")
-                .font(AppFont.largeTitle)
-                .foregroundStyle(AppColor.textPrimary);
-
-            self.searchBar;
-
-            ScrollView
+            VStack(alignment: .leading, spacing: Spacing.lg)
             {
-                VStack(spacing: Spacing.md)
+                Text("Routes")
+                    .font(AppFont.largeTitle)
+                    .foregroundStyle(AppColor.textPrimary);
+
+                self.searchBar;
+
+                LazyVStack(spacing: Spacing.md)
                 {
                     ForEach(self.filtered)
                     { route in
@@ -65,17 +79,16 @@ struct RoutesScreen: View
                             .padding(.top, Spacing.lg);
                     }
                 }
-                .padding(.bottom, Spacing.lg);
             }
-            .scrollIndicators(.hidden);
+            .padding(.horizontal, Spacing.lg)
+            .padding(.top, Spacing.md)
+            .padding(.bottom, Spacing.lg);
         }
-        .padding(.horizontal, Spacing.lg)
-        .padding(.top, Spacing.md)
+        .scrollIndicators(.hidden)
+        .scrollDismissesKeyboard(.interactively)
         .background(AppColor.surface.ignoresSafeArea())
         .toolbar(.hidden, for: .navigationBar);
     }
-
-    // MARK: - Search
 
     private var searchBar: some View
     {
@@ -106,11 +119,11 @@ struct RoutesScreen: View
         .cornerRadius(Radius.lg);
     }
 
-    // MARK: - Route card
-
-    private func routeCard(_ route: RouteRow) -> some View
+    private func routeCard(_ route: Route) -> some View
     {
-        Button
+        let isActive = route.status == .active;
+
+        return Button
         {
             self.onSelect(route);
         } label: {
@@ -125,7 +138,7 @@ struct RoutesScreen: View
 
                 VStack(alignment: .leading, spacing: 2)
                 {
-                    Text("\(route.from) → \(route.to)")
+                    Text("\(self.stopName(route.originStopId)) → \(self.stopName(route.destinationStopId))")
                         .font(AppFont.headline)
                         .foregroundStyle(AppColor.textPrimary)
                         .lineLimit(1);
@@ -137,7 +150,7 @@ struct RoutesScreen: View
 
                 Spacer();
 
-                self.statusTag(isActive: route.isActive);
+                self.statusTag(isActive: isActive);
 
                 Image(systemName: "chevron.right")
                     .font(.system(size: 13, weight: .semibold))
@@ -150,7 +163,7 @@ struct RoutesScreen: View
                 RoundedRectangle(cornerRadius: Radius.lg)
                     .stroke(AppColor.border, lineWidth: 1)
             )
-            .opacity(route.isActive ? 1 : 0.6);
+            .opacity(isActive ? 1 : 0.6);
         }
         .buttonStyle(.plain);
     }
@@ -168,14 +181,3 @@ struct RoutesScreen: View
             .clipShape(Capsule());
     }
 }
-
-#Preview
-{
-    RoutesScreen(routes: [
-        .init(id: UUID(), code: "R1", from: "Gate 2", to: "Dharampur", stopCount: 8, isActive: true),
-        .init(id: UUID(), code: "R3", from: "Hostel", to: "Station", stopCount: 11, isActive: true),
-        .init(id: UUID(), code: "R7", from: "Parking", to: "Kargi", stopCount: 14, isActive: true),
-        .init(id: UUID(), code: "R2", from: "Parking", to: "Nepali Farm", stopCount: 9, isActive: false)
-    ]);
-}
-

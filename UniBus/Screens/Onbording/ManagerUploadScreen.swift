@@ -254,3 +254,10 @@ struct ManagerUploadSheets: View
         .padding(Spacing.lg);
     }
 }
+
+#Preview   
+{
+    ManagerUploadSheets()
+        .environment(Router<AuthRoute>())
+        .environment(AppState())
+}

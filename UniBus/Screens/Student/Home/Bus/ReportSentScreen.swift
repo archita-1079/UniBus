@@ -6,7 +6,7 @@
 
 import SwiftUI
 
-/// Shown after "Send report" succeeds.
+
 struct ReportSentScreen: View
 {
     let busNumber: String;
@@ -16,7 +16,7 @@ struct ReportSentScreen: View
     let routeText: String;
     let agreeCount: Int;
 
-    /// The stop whose students now see the update. nil leaves out that sentence.
+   
     let waitingStop: String?;
 
     var onShareLocation: () -> Void = {};

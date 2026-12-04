@@ -13,39 +13,40 @@ struct DepartureTimesSetupScreen: View
     @Environment(Router<AuthRoute>.self) private var router;
     
     /// Called with the departure times (sorted) and the days the buses run.
-    /// runsOn has 7 entries, index 0 = Monday ... index 6 = Sunday.
-    var onContinue: ([Time], [Bool]) -> Void;
-    
+    /// Same shape as University.departureTimes and University.operatingDays.
+    var onContinue: ([TimeOfDay], Set<Weekday>) -> Void;
     @State
-    private var departures: [Time];
+    private var departures: [TimeOfDay];
     @State
-    private var runsOn: [Bool];
+    private var runsOn: Set<Weekday>;
     @State
     private var editingIndex: Int? = nil;
     @State
     private var editingDate = Date();
     
-    private let dayNames = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
     
-    static var defaultDepartures: [Time]
+    /// The university the defaults come from (Graphic Era in MockData)
+    static var mockUniversity: University?
     {
-        return [
-            Time(hour: 8, minute: 0),
-            Time(hour: 11, minute: 0),
-            Time(hour: 16, minute: 0),
-            Time(hour: 18, minute: 0)
-        ];
+        return MockData.universities.first(where: { $0.id == MockData.geuID });
+    }
+
+    /// MockData: 8:00 AM, 11:00 AM, 4:30 PM, 6:00 PM
+    static var defaultDepartures: [TimeOfDay]
+    {
+        return (self.mockUniversity?.departureTimes ?? []).sorted();
     }
     
-    static var defaultRunsOn: [Bool]
+    /// MockData: Monday – Saturday
+    static var defaultRunsOn: Set<Weekday>
     {
-        return [true, true, true, true, true, true, false];
+        return self.mockUniversity?.operatingDays ?? [];
     }
     
     init(
-        departures: [Time] = DepartureTimesSetupScreen.defaultDepartures,
-        runsOn: [Bool] = DepartureTimesSetupScreen.defaultRunsOn,
-        onContinue: @escaping ([Time], [Bool]) -> Void = { _, _ in }
+        departures: [TimeOfDay] = DepartureTimesSetupScreen.defaultDepartures,
+        runsOn: Set<Weekday> = DepartureTimesSetupScreen.defaultRunsOn,
+        onContinue: @escaping ([TimeOfDay], Set<Weekday>) -> Void = { _, _ in }
     )
     {
         self._departures = State(initialValue: departures);
@@ -55,7 +56,7 @@ struct DepartureTimesSetupScreen: View
     
     private var canContinue: Bool
     {
-        return !self.departures.isEmpty && self.runsOn.contains(true);
+        return !self.departures.isEmpty && !self.runsOn.isEmpty;
     }
     
     var body: some View
@@ -83,6 +84,8 @@ struct DepartureTimesSetupScreen: View
                 text: "Continue",
                 type: .primary,
                 action: {
+                    /// Hand the times and days back (University.departureTimes / operatingDays), then go to step 2
+                    self.onContinue(self.departures.sorted(), self.runsOn);
                     self.router.push(.pickupstops);
                 }
             )
@@ -206,17 +209,19 @@ struct DepartureTimesSetupScreen: View
             
             HStack(spacing: Spacing.xs)
             {
-                ForEach(self.dayNames.indices, id: \.self)
+                ForEach(Weekday.allCases, id: \.self)   // CHANGED
                 { day in
+                    let isOn = self.runsOn.contains(day);   // ADDED
+                    
                     Button {
-                        self.runsOn[day].toggle();
+                        if isOn { self.runsOn.remove(day); } else { self.runsOn.insert(day); }   // CHANGED
                     } label: {
-                        Text(self.dayNames[day])
+                        Text(self.shortName(for: day))   // CHANGED
                             .font(AppFont.captionStrong)
-                            .foregroundStyle(self.runsOn[day] ? AppColor.surface : AppColor.textSecondary)
+                            .foregroundStyle(isOn ? AppColor.surface : AppColor.textSecondary)   // CHANGED
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, Spacing.md)
-                            .background(self.runsOn[day] ? AppColor.primary : AppColor.background)
+                            .background(isOn ? AppColor.primary : AppColor.background)   // CHANGED
                             .cornerRadius(Radius.md);
                     }
                 }
@@ -269,16 +274,16 @@ struct DepartureTimesSetupScreen: View
     
     private func addDeparture() -> Void
     {
-        let last = self.departures.last ?? Time(hour: 8, minute: 0);
-        self.departures.append(Time(hour: min(last.hour + 1, 23), minute: last.minute));
+        let last = self.departures.last ?? TimeOfDay(hour: 8, minute: 0);   // CHANGED
+        self.departures.append(TimeOfDay(hour: min(last.hour + 1, 23), minute: last.minute));   // CHANGED
         self.startEditing(at: self.departures.count - 1);
     }
     
     private func saveEdit(at index: Int) -> Void
     {
         let parts = Calendar.current.dateComponents([.hour, .minute], from: self.editingDate);
-        self.departures[index] = Time(hour: parts.hour ?? 0, minute: parts.minute ?? 0);
-        self.departures.sort { ($0.hour * 60 + $0.minute) < ($1.hour * 60 + $1.minute) };
+        self.departures[index] = TimeOfDay(hour: parts.hour ?? 0, minute: parts.minute ?? 0);   // CHANGED
+        self.departures.sort();   // CHANGED (TimeOfDay is Comparable)
         self.editingIndex = nil;
     }
     
@@ -288,21 +293,31 @@ struct DepartureTimesSetupScreen: View
         self.editingIndex = nil;
     }
     
-  private func date(from time: Time) -> Date
+  private func date(from time: TimeOfDay) -> Date   // CHANGED
     {
         return Calendar.current.date(bySettingHour: time.hour, minute: time.minute, second: 0, of: Date()) ?? Date();
     }
   
-    private func text(for time: Time) -> String
+    private func text(for time: TimeOfDay) -> String   // CHANGED
     {
         let hour12 = time.hour % 12 == 0 ? 12 : time.hour % 12;
         let minute = String(format: "%02d", time.minute);
         return "\(hour12):\(minute) \(time.hour < 12 ? "AM" : "PM")";
     }
+    
+    /// monday -> "Mon"
+    private func shortName(for day: Weekday) -> String   // ADDED
+    {
+        return String(day.rawValue.prefix(3)).capitalized;
+    }
 }
 
-#Preview {
-    let router  = Router<AuthRoute>();
-    DepartureTimesSetupScreen()
-        .environment(router);
+#Preview("MockData")
+{
+    /// Starts with Graphic Era's MockData times and days
+    DepartureTimesSetupScreen(onContinue: { times, days in
+        print("Departures:", times.map { String(format: "%02d:%02d", $0.hour, $0.minute) });
+        print("Runs on:", Weekday.allCases.filter { days.contains($0) }.map(\.rawValue));
+    })
+    .environment(Router<AuthRoute>());
 }
