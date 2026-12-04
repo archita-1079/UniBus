@@ -147,88 +147,71 @@ struct ManagerHomeScreen: View
     
     var body: some View
     {
-        NavigationStack
+        VStack
         {
-            VStack
+            HStack
             {
-                HStack
+                VStack(alignment: .leading)
                 {
-                    VStack(alignment: .leading)
-                    {
-                        Text("Graphic Era University")
-                            .font(AppFont.caption)
-                            .foregroundStyle(AppColor.textSecondary);
-                        Text("Schedule")
-                            .font(AppFont.largeTitle)
-                            .foregroundStyle(AppColor.textPrimary);
-                    }
-                    
-                    Spacer();
-                    
-                    NavigationLink(value: ManagerRoute.profile)
-                    {
-                        Text("K")
-                            .bold()
-                            .frame(width: 50, height: 50)
-                            .foregroundStyle(AppColor.surface)
-                            .background(AppColor.primary)
-                            .cornerRadius(99);
-                    }
+                    Text("Graphic Era University")
+                        .font(AppFont.caption)
+                        .foregroundStyle(AppColor.textSecondary);
+                    Text("Schedule")
+                        .font(AppFont.largeTitle)
+                        .foregroundStyle(AppColor.textPrimary);
                 }
                 
+                Spacer();
+                
+                NavigationLink(value: ManagerRoute.profile)
+                {
+                    Text("K")
+                        .bold()
+                        .frame(width: 50, height: 50)
+                        .foregroundStyle(AppColor.surface)
+                        .background(AppColor.primary)
+                        .cornerRadius(99);
+                }
+            }
+            
+            VStack(spacing: Spacing.md)
+            {
+                CTextField(
+                    title: "",
+                    placeholder: "Search route, bus or driver",
+                    isSecure: false,
+                    text: self.$searchText,
+                    icon: "magnifyingglass"
+                )
+            }
+            
+            ScrollView(.vertical, showsIndicators: false)
+            {
                 VStack(spacing: Spacing.md)
                 {
-                    CTextField(
-                        title: "",
-                        placeholder: "Search route, bus or driver",
-                        isSecure: false,
-                        text: self.$searchText,
-                        icon: "magnifyingglass"
-                    )
+                    ForEach(self.scheduleData)
+                    { schedule in
+                        ScheduleCard(data: schedule);
+                    }
                 }
                 
-                ScrollView(.vertical, showsIndicators: false)
+                HStack
                 {
-                    VStack(spacing: Spacing.md)
-                    {
-                        ForEach(self.scheduleData)
-                        { schedule in
-                            ScheduleCard(data: schedule);
-                        }
-                    }
-                    
-                    HStack
-                    {
-                        Image(systemName: "plus");
-                        Text("Add Assignment")
-                    }
-                    .foregroundStyle(AppColor.primary)
-                    .padding(.vertical, Spacing.lg);
+                    Image(systemName: "plus");
+                    Text("Add Assignment")
                 }
-                
-                CButton(
-                    text: "Publish Schedule",
-                    type: .primary,
-                    action: {() -> Void in}
-                );
+                .foregroundStyle(AppColor.primary)
+                .padding(.vertical, Spacing.lg);
             }
-            .navigationDestination(for: ManagerRoute.self, destination: destination)
-            .padding(Spacing.lg)
-            .background(AppColor.background);
+            
+            CButton(
+                text: "Publish Schedule",
+                type: .primary,
+                action: {() -> Void in}
+            );
         }
-        .environment(self.router);
-    }
-    
-    @ViewBuilder
-    private func destination(for route: ManagerRoute) -> some View
-    {
-        switch route
-        {
-        case .profile:
-            ManagerProfileScreen();
-        default:
-            ManagerHomeScreen();
-        }
+        .padding(Spacing.lg)
+        .background(AppColor.background);
     }
 }
 
