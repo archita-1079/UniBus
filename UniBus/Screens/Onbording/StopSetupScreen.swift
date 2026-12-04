@@ -26,7 +26,7 @@ struct StopSetupScreen: View {
     private func onFinish() -> Void
     {
         self.router.popToRoot();
-        self.appState.completeOnboarding();
+        self.appState.completeOnboarding(for: MockData.sampleStudent);
     }
 
     @State private var stop = "Rajpur Road"

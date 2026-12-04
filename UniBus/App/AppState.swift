@@ -51,10 +51,8 @@ final class AppState
     }
     
     /// After completing the first time setup
-    func completeOnboarding() -> Void
+    func completeOnboarding(for user: User) -> Void
     {
-        guard let user = self.user else { return }
-        
         self.store.hasCompletedOnboarding = true;
         self.phase = self.phase(for: user);
     }

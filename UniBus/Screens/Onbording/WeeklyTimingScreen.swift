@@ -122,7 +122,7 @@ struct WeeklyTimingScreen: View
                 type: .primary,
                 action: {
                     self.router.popToRoot();
-                    self.appState.completeOnboarding();
+                    self.appState.completeOnboarding(for: MockData.sampleStudent);
                 }
             );
         }

@@ -48,10 +48,13 @@ struct CTextField: View {
     {
         VStack
         {
-            Text(self.title)
-                .foregroundStyle(AppColor.textSecondary)
-                .font(AppFont.captionStrong)
-                .frame(maxWidth: .infinity, alignment: .leading);
+            if(!self.title.isEmpty)
+            {
+                Text(self.title)
+                    .foregroundStyle(AppColor.textSecondary)
+                    .font(AppFont.captionStrong)
+                    .frame(maxWidth: .infinity, alignment: .leading);
+            }
             
             HStack(spacing: Spacing.md)
             {
