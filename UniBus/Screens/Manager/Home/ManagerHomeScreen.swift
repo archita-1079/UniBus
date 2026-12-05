@@ -159,8 +159,7 @@ struct ManagerHomeScreen: View
                         .font(AppFont.caption)
                         .foregroundStyle(AppColor.textSecondary);
                     Text("Schedule")
-                        .font(AppFont.largeTitle)
-                        .foregroundStyle(AppColor.textPrimary);
+                        .screenTitle();
                 }
                 
                 Spacer();

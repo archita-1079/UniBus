@@ -134,7 +134,7 @@ struct AddBusInfoScreen: View
         VStack(alignment: .leading, spacing: Spacing.lg)
         {
             Text("Add Bus Info")
-                .font(AppFont.largeTitle);
+                .screenTitle();
 
             if self.isBlocked
             {

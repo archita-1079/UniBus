@@ -30,9 +30,6 @@ struct BusBoardingDetailScreen: View
     var onAnswerDestination: (Bool) -> Void;
     var onOpenPickup: () -> Void;
 
-    @Environment(\.dismiss)
-    private var dismiss;
-
     @State
     private var seats: Capacity?;
     @State

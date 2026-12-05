@@ -13,9 +13,8 @@ struct ManagerExportScreen: View
     {
         VStack
         {
-            
+            Text("Export Sheets")
+                .screenTitle();
         }
-        .navigationTitle("Export Sheet")
-        .navigationBarTitleDisplayMode(.large)
     }
 }

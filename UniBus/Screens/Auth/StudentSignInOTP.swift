@@ -105,8 +105,7 @@ struct StudentSignInOTP: View
             VStack(spacing: Spacing.md)
             {
                 Text("Enter OTP")
-                    .font(AppFont.largeTitle)
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .screenTitle();
                 Text("We sent a 6 digit code to \(self.email)")
                     .font(AppFont.body)
                     .frame(maxWidth: .infinity, alignment: .leading)

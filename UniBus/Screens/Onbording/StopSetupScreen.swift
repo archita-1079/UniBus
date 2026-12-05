@@ -72,8 +72,7 @@ struct StopSetupScreen: View {
             // Title
             VStack(alignment: .leading, spacing: Spacing.xs) {
                 Text("Your bus stop")
-                    .font(AppFont.largeTitle)
-                    .foregroundStyle(AppColor.navy)
+                    .screenTitle();
 
                 Text("Pick the stop where you usually get on or off.")
                     .font(AppFont.body)

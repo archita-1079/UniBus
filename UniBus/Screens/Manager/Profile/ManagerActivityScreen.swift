@@ -13,9 +13,8 @@ struct ManagerActivityScreen: View
     {
         VStack
         {
-            
+            Text("Activity")
+                .screenTitle();
         }
-        .navigationTitle("Activity")
-        .navigationBarTitleDisplayMode(.large);
     }
 }

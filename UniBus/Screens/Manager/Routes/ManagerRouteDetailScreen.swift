@@ -13,7 +13,16 @@ struct ManagerRouteDetailScreen: View
     {
         VStack
         {
-            Text("Route Detail");
+            Text("Gate 2 -> Dharampur")
+                .screenTitle();
+            
+            Spacer();
         }
+        .padding(Spacing.lg)
+        .background(AppColor.background);
     }
+}
+
+#Preview {
+    ManagerRouteDetailScreen();
 }

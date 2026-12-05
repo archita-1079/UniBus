@@ -12,9 +12,8 @@ struct ManagerUploadExcelSheetScreen: View
     {
         VStack
         {
-            
+            Text("Upload sheets")
+                .screenTitle();
         }
-        .navigationTitle("Upload Sheet")
-        .navigationBarTitleDisplayMode(.large)
     }
 }

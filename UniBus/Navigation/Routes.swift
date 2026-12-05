@@ -47,15 +47,15 @@ enum ManagerRoute: Hashable
 {
     case profile;
     case fixassignment;
-    case addoreditassignment(type: AddOrEditAssignmentType);
+    case addoreditassignment(type: AddOrEditType);
     
     case route;
     case routedetail;
-    case newroute;
+    case addoreditroute(type: AddOrEditType);
     
     case fleet;
     case busdetail;
-    case addbus;
+    case addoreditbus(type: AddOrEditType);
     
     case review;
     case createnewmanager;

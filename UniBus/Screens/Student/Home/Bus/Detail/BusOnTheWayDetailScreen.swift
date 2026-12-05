@@ -13,9 +13,8 @@ struct BusOnTheWayDetailScreen: View
     {
         VStack
         {
-            
+            Text("On the way")
+                .screenTitle();
         }
-        .navigationTitle("On The Way")
-        .navigationBarTitleDisplayMode(.large)
     }
 }

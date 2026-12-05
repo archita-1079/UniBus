@@ -13,9 +13,8 @@ struct StudentNotificationScreen: View
     {
         VStack
         {
-            
+            Text("Alerts")
+                .screenTitle();
         }
-        .navigationTitle("Alerts")
-        .navigationBarTitleDisplayMode(.large)
     }
 }

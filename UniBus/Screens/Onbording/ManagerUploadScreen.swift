@@ -204,8 +204,8 @@ struct ManagerUploadSheets: View
                 VStack(alignment: .leading, spacing: Spacing.sm)
                 {
                     Text("Upload your sheets")
-                        .font(AppFont.largeTitle)
-                        .foregroundStyle(AppColor.textPrimary)
+                        .screenTitle();
+                    
                     Text("Upload Excel files and we will create your buses, routes and drivers automatically.")
                         .font(AppFont.body)
                         .foregroundStyle(AppColor.textSecondary);

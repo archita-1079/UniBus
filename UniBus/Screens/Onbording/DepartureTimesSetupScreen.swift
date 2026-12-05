@@ -124,8 +124,7 @@ struct DepartureTimesSetupScreen: View
                 .foregroundStyle(AppColor.textSecondary);
             
             Text("When do buses leave campus?")
-                .font(AppFont.largeTitle)
-                .foregroundStyle(AppColor.textPrimary);
+                .screenTitle();
             
             Text("Students only see these departure times. You can change them anytime in Settings.")
                 .font(AppFont.body)

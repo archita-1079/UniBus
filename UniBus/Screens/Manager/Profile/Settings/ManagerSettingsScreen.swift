@@ -13,9 +13,8 @@ struct ManagerSettingsScreen: View
     {
         VStack
         {
-            
+            Text("Settings")
+                .screenTitle();
         }
-        .navigationTitle("Settings")
-        .navigationBarTitleDisplayMode(.large);
     }
 }

@@ -13,9 +13,8 @@ struct ManagerChangePasswordScreen: View
     {
         VStack
         {
-            
+            Text("Change Password")
+                .screenTitle();
         }
-        .navigationTitle("Change Password")
-        .navigationBarTitleDisplayMode(.large);
     }
 }

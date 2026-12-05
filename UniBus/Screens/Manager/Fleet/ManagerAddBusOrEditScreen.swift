@@ -17,8 +17,7 @@ struct ManagerAddBusOrEditScreen: View
     
     var onSave: (Bus) -> Void;
 
-    @Environment(\.dismiss)
-    private var dismiss;
+    let type: AddOrEditType;
 
     @State
     private var number = "";
@@ -32,12 +31,14 @@ struct ManagerAddBusOrEditScreen: View
     private var selectedSpots: Set<PickupSpot.ID> = [];
 
     init(
+        type: AddOrEditType,
         drivers: [Driver] = MockData.drivers.filter { $0.universityId == MockData.geuID && $0.isActive },
         pickupSpots: [PickupSpot] = MockData.pickupSpots.filter { $0.universityId == MockData.geuID && $0.isActive },
         universityId: University.ID = MockData.geuID,
-        onSave: @escaping (Bus) -> Void = { _ in }
+        onSave: @escaping (Bus) -> Void = { _ in },
     )
     {
+        self.type = type;
         self.drivers = drivers;
         self.pickupSpots = pickupSpots;
         self.universityId = universityId;
@@ -62,8 +63,8 @@ struct ManagerAddBusOrEditScreen: View
     {
         VStack(alignment: .leading, spacing: Spacing.lg)
         {
-            Text("Add Bus")
-                .font(AppFont.largeTitle);
+            Text((.add == self.type ? "Add" : "Edit") + " Bus")
+                .screenTitle();
 
             ScrollView
             {
@@ -113,9 +114,7 @@ struct ManagerAddBusOrEditScreen: View
         .padding(.horizontal, Spacing.lg)
         .padding(.top, Spacing.sm)
         .padding(.bottom, Spacing.lg)
-        .background(AppColor.surface.ignoresSafeArea())
-        .navigationBarBackButtonHidden(true)
-        .toolbar(.hidden, for: .navigationBar);
+        .background(AppColor.surface.ignoresSafeArea());
     }
     private var driverMenu: some View
     {

@@ -50,7 +50,7 @@ struct StudentHomeScreen: View
                         .foregroundStyle(AppColor.textSecondary)
                     
                     Text(isGoingHome ? "Going Home" : "Going Campus")
-                        .font(AppFont.largeTitle)
+                        .screenTitle();
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 

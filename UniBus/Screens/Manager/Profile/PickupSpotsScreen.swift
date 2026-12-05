@@ -12,7 +12,6 @@ import SwiftUI
 
 struct PickupSpotsScreen: View
 {
-    var onBack: () -> Void
     /// Called with the full list whenever a spot is added or removed
     var onChange: (_ spots: [PickupSpot]) -> Void
 
@@ -28,14 +27,12 @@ struct PickupSpotsScreen: View
         spots: [PickupSpot] = PickupSpotsScreen.mockSpots,
         buses: [Bus] = MockData.buses,
         universityId: University.ID = MockData.geuID,
-        onBack: @escaping () -> Void = {},
         onChange: @escaping (_ spots: [PickupSpot]) -> Void = { _ in }
     )
     {
         self._spots = State(initialValue: spots)
         self.buses = buses
         self.universityId = universityId
-        self.onBack = onBack
         self.onChange = onChange
     }
 
@@ -55,23 +52,9 @@ struct PickupSpotsScreen: View
     {
         VStack(alignment: .leading, spacing: Spacing.lg)
         {
-            // Top Back Button & Title
-            HStack(spacing: Spacing.md)
-            {
-                Button(action: onBack)
-                {
-                    Image(systemName: "chevron.left")
-                        .font(.system(size: 16, weight: .semibold))
-                        .foregroundStyle(AppColor.navy)
-                        .frame(width: 40, height: 40)
-                        .background(AppColor.primaryTint, in: Circle())
-                }
-
-                Text("Pickup spots")
-                    .font(AppFont.headline)
-                    .foregroundStyle(AppColor.navy)
-            }
-
+            Text("Pickup Spots")
+                .screenTitle();
+            
             // Subtitle
             Text("Shown to students so they know where to board.")
                 .font(AppFont.caption)

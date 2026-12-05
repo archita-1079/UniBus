@@ -59,14 +59,14 @@ struct PickupSpotsSetupScreen: View
 
                 Text("Setup • Step \(currentStep) of \(totalSteps)")
                     .foregroundStyle(AppColor.textSecondary)
+                    .font(AppFont.caption);
             }
 
             // Header Title & Subtitle
             VStack(alignment: .leading, spacing: Spacing.xs)
             {
                 Text("Add pickup spots")
-                    .font(AppFont.largeTitle)
-                    .foregroundStyle(AppColor.navy)
+                    .screenTitle();
 
                 Text("Places on campus where students board.")
                     .font(AppFont.body)

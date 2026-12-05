@@ -13,9 +13,8 @@ struct InsightsScreen: View
     {
         VStack
         {
-            
+            Text("Insights")
+                .screenTitle();
         }
-        .navigationTitle("Insights")
-        .navigationBarTitleDisplayMode(.large);
     }
 }

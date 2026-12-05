@@ -42,7 +42,7 @@ struct StudentSignIn: View
             VStack(alignment: .leading, spacing: Spacing.xs)
             {
                 Text("Student Sign In")
-                    .font(AppFont.largeTitle)
+                    .screenTitle();
                 Text("Enter your college mail")
                     .font(AppFont.body)
                     .foregroundStyle(AppColor.textSecondary)

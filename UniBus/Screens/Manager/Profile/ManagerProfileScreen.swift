@@ -7,64 +7,15 @@
 
 import SwiftUI
 
-struct ManagerProfileItem: View
-{
-    let icon: String;
-    let title: String;
-    let subTitle: String?;
-    let showArrow: Bool;
-    
-    init(icon: String, title: String, subTitle: String? = nil, showArrow: Bool = false)
-    {
-        self.icon = icon;
-        self.title = title;
-        self.subTitle = subTitle;
-        self.showArrow = showArrow;
-    }
-    
-    var body: some View
-    {
-        HStack(spacing: Spacing.lg)
-        {
-            Image(systemName: self.icon)
-                .foregroundStyle(AppColor.primary)
-                .bold()
-                .padding(Spacing.sm)
-                .background(AppColor.primaryTint)
-                .cornerRadius(99);
-            
-            VStack(alignment: .leading)
-            {
-                Text(self.title)
-                    .font(AppFont.headline);
-                
-                if let subTitle = self.subTitle
-                {
-                    Text(subTitle)
-                        .font(AppFont.caption)
-                        .foregroundStyle(AppColor.textSecondary);
-                }
-            }
-            
-            Spacer();
-            
-            if showArrow
-            {
-                Image(systemName: "chevron.right")
-                    .foregroundStyle(AppColor.textSecondary);
-            }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .cardStyle();
-    }
-}
-
 struct ManagerProfileScreen: View
 {
     var body: some View
     {
         VStack(spacing: Spacing.md)
         {
+            Text("Profile")
+                .screenTitle();
+            
             HStack(spacing: Spacing.lg)
             {
                 Text("GEU")
@@ -108,11 +59,11 @@ struct ManagerProfileScreen: View
             {
                 NavigationLink(value: ManagerRoute.activity)
                 {
-                    ManagerProfileItem(icon: "clock", title: "Activity");
+                    ProfileItem(icon: "clock", title: "Activity");
                 }
                 NavigationLink(value: ManagerRoute.insights)
                 {
-                    ManagerProfileItem(icon: "graph.2d", title: "Insights");
+                    ProfileItem(icon: "graph.2d", title: "Insights");
                 }
             }
             
@@ -125,7 +76,7 @@ struct ManagerProfileScreen: View
                 
                 NavigationLink(value: ManagerRoute.departuretimings)
                 {
-                    ManagerProfileItem(
+                    ProfileItem(
                         icon: "clock",
                         title: "Departure timmings",
                         subTitle: "8:00 AM • 11:00 AM • 4:30 PM",
@@ -135,7 +86,7 @@ struct ManagerProfileScreen: View
                 
                 NavigationLink(value: ManagerRoute.pickupstops)
                 {
-                    ManagerProfileItem(
+                    ProfileItem(
                         icon: "location",
                         title: "Pickup spots",
                         subTitle: "Silver Jublee, Gate 2, Ground, Hill University",
@@ -153,7 +104,7 @@ struct ManagerProfileScreen: View
                 
                 NavigationLink(value: ManagerRoute.uploadexcel)
                 {
-                    ManagerProfileItem(
+                    ProfileItem(
                         icon: "square.and.arrow.up",
                         title: "Upload Excel Sheets",
                         subTitle: "Add more or replace with new sheets",
@@ -163,7 +114,7 @@ struct ManagerProfileScreen: View
                 
                 NavigationLink(value: ManagerRoute.exportexcel)
                 {
-                    ManagerProfileItem(
+                    ProfileItem(
                         icon: "square.and.arrow.down",
                         title: "Export",
                         subTitle: "Schedules and report • CSV or PDF",
@@ -181,7 +132,7 @@ struct ManagerProfileScreen: View
                 
                 NavigationLink(value: ManagerRoute.createnewmanager)
                 {
-                    ManagerProfileItem(
+                    ProfileItem(
                         icon: "person.2",
                         title: "Create New Transport Manager",
                         showArrow: true
@@ -194,8 +145,6 @@ struct ManagerProfileScreen: View
             
         }
         .buttonStyle(PlainButtonStyle())
-        .navigationBarTitleDisplayMode(.large)
-        .navigationTitle("Profile")
         .toolbar
         {
             ToolbarItem(placement: .topBarTrailing)

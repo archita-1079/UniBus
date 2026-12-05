@@ -31,6 +31,29 @@ struct CardStyle: ViewModifier
     }
 }
 
+struct ScreenTitle: ViewModifier
+{
+    func body(content: Content) -> some View
+    {
+        content
+            .foregroundStyle(AppColor.textPrimary)
+            .font(AppFont.largeTitle)
+            .frame(maxWidth: .infinity, alignment: .leading);
+    }
+}
+
+struct ScreenStyle: ViewModifier
+{
+    let padding: CGFloat;
+    
+    func body(content: Content) -> some View
+    {
+        content
+            .padding(self.padding)
+            .background(AppColor.background);
+    }
+}
+
 extension View
 {
     func cardStyle(
@@ -41,5 +64,15 @@ extension View
         modifier(
             CardStyle(padding: padding, background: background, border: border)
         );
+    }
+    
+    func screenTitle() -> some View
+    {
+        modifier(ScreenTitle());
+    }
+    
+    func screenStyle(padding: CGFloat = Spacing.lg) -> some View
+    {
+        modifier(ScreenStyle(padding: padding));
     }
 }

@@ -39,8 +39,7 @@ struct ManagerSignIn: View
             VStack(alignment: .leading, spacing: Spacing.xs)
             {
                 Text("Transport Manager")
-                    .font(AppFont.largeTitle)
-                    .foregroundStyle(AppColor.textPrimary);
+                    .screenTitle();
                 
                 Text("Sign in with the credentials given to you.")
                     .font(AppFont.body)

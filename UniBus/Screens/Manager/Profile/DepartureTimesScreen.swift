@@ -67,7 +67,8 @@ struct DepartureTimingsScreen: View
     {
         VStack(spacing: Spacing.lg)
         {
-            self.header;
+            Text("Departure Timings")
+                .screenTitle();
             
             ScrollView
             {
@@ -99,8 +100,6 @@ struct DepartureTimingsScreen: View
             .opacity(self.canSave ? 1 : 0.5);
         }
         .padding(Spacing.lg)
-        .navigationBarBackButtonHidden(true)
-        .toolbar(.hidden, for: .navigationBar)
         .sheet(isPresented: Binding<Bool>(
             get: { return self.editingIndex != nil; },
             set: { newValue in
@@ -110,47 +109,6 @@ struct DepartureTimingsScreen: View
         {
             self.editor;
         }
-    }
-    
-    private var header: some View
-    {
-        VStack(alignment: .leading, spacing: Spacing.md)
-        {
-            HStack(spacing: Spacing.md)
-            {
-                Button {
-                    self.dismiss();
-                } label: {
-                    Image(systemName: "chevron.left")
-                        .font(.system(size: 14, weight: .semibold))
-                        .foregroundStyle(AppColor.navy)
-                        .frame(width: 36, height: 36)
-                        .background(AppColor.background)
-                        .clipShape(Circle());
-                }
-                .accessibilityLabel("Back");
-                
-                Text("Departure timings")
-                    .font(AppFont.headline)
-                    .foregroundStyle(AppColor.navy);
-                
-                Spacer();
-                
-                Button {
-                    self.save();
-                } label: {
-                    Text("Save")
-                        .font(AppFont.bodyStrong)
-                        .foregroundStyle(AppColor.primary);
-                }
-                .disabled(!self.canSave);
-            }
-            
-            Text("Only these times are shown to students.")
-                .font(AppFont.caption)
-                .foregroundStyle(AppColor.textSecondary);
-        }
-        .frame(maxWidth: .infinity, alignment: .leading);
     }
     
     private func departureRow(index: Int) -> some View

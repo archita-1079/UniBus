@@ -13,9 +13,8 @@ struct FixAssignmentScreen: View
     {
         VStack
         {
-            
+            Text("Fix Assignment")
+                .screenTitle();
         }
-        .navigationTitle("Fix Assignment")
-        .navigationBarTitleDisplayMode(.large);
     }
 }

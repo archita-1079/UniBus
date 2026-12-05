@@ -52,9 +52,7 @@ struct WeeklyTimingScreen: View
         VStack(spacing: Spacing.lg)
         {
             Text("Timing for each day")
-                .font(AppFont.largeTitle)
-                .foregroundStyle(AppColor.textPrimary)
-                .frame(maxWidth: .infinity, alignment: .leading);
+                .screenTitle();
 
             ScrollView
             {

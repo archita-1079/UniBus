@@ -13,9 +13,8 @@ struct CreateNewManagerScreen: View
     {
         VStack
         {
-            
+            Text("Create new manager")
+                .screenTitle();
         }
-        .navigationTitle("Create New Manager")
-        .navigationBarTitleDisplayMode(.large);
     }
 }

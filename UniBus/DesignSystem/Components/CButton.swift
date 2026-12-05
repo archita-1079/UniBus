@@ -21,6 +21,7 @@ struct CButton: View
     let text: String;
     let icon: String?;
     let type: CButtonType;
+    let verticalPadding: CGFloat;
     
     @State
     private var isLoading: Bool = false;
@@ -29,13 +30,20 @@ struct CButton: View
     
     private var fullWidth: Bool;
     
-    init(text: String, type: CButtonType, action: @escaping() -> Void, icon: String? = nil, fullWidth: Bool = true)
-    {
+    init(
+        text: String,
+        type: CButtonType,
+        action: @escaping() -> Void,
+        icon: String? = nil,
+        fullWidth: Bool = true,
+        verticalPadding: CGFloat = Spacing.lg
+    ) {
         self.text = text;
         self.type = type;
         self.action = action;
         self.icon = icon;
         self.fullWidth = fullWidth;
+        self.verticalPadding = verticalPadding;
     }
     
     private var backgroundColor: Color
@@ -96,23 +104,21 @@ struct CButton: View
                         Image(systemName: icon)
                             .bold();
                     }
-                    Text(self.text)
-                        .font(AppFont.headline);
+                    if !self.text.isEmpty
+                    {
+                        Text(self.text)
+                            .font(AppFont.headline);
+                    }
                 }
             }
             .disabled(self.isLoading)
             .tint(AppColor.surface)
-            .padding(Spacing.lg)
+            .padding(.vertical, self.verticalPadding)
+            .padding(.horizontal, Spacing.lg)
             .frame(maxWidth: self.fullWidth ? .infinity : nil)
             .foregroundStyle(self.foregroundColor)
             .background(self.backgroundColor)
-            .cornerRadius(Radius.lg);
+            .cornerRadius(self.text.isEmpty ? 99 : Radius.lg);
         }
     }
-}
-
-#Preview
-{
-    CButton(text: "Button", type: .primary, action: { () -> Void in }, icon: "lasso" )
-
 }

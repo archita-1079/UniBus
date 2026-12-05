@@ -8,6 +8,7 @@ import SwiftUI
 
 struct ManagerRoutesScreen: View
 {
+    @Environment(Router<ManagerRoute>.self) private var router;
 
     let routes: [Route];
     let stops: [Stop];
@@ -58,9 +59,24 @@ struct ManagerRoutesScreen: View
         {
             VStack(alignment: .leading, spacing: Spacing.lg)
             {
-                Text("Routes")
-                    .font(AppFont.largeTitle)
-                    .foregroundStyle(AppColor.textPrimary);
+                HStack
+                {
+                    Text("Routes")
+                        .screenTitle();
+                    
+                    Spacer();
+                    
+                    CButton(
+                        text: "",
+                        type: .accent,
+                        action: {
+                            self.router.push(.addoreditroute(type: .add))
+                        },
+                        icon: "plus",
+                        fullWidth: false,
+                        verticalPadding: Spacing.md
+                    );
+                }
 
                 self.searchBar;
 
@@ -68,7 +84,10 @@ struct ManagerRoutesScreen: View
                 {
                     ForEach(self.filtered)
                     { route in
-                        self.routeCard(route);
+                        self.routeCard(route)
+                            .onTapGesture {
+                                self.router.push(.routedetail);
+                            };
                     }
 
                     if self.filtered.isEmpty
@@ -184,4 +203,9 @@ struct ManagerRoutesScreen: View
             .background(isActive ? green.opacity(0.12) : AppColor.background)
             .clipShape(Capsule());
     }
+}
+
+#Preview {
+    ManagerRoutesScreen()
+        .environment(Router<ManagerRoute>());
 }

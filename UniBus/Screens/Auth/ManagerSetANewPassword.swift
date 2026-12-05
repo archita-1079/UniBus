@@ -57,7 +57,7 @@ struct ManagerSetANewPassword: View
         VStack(alignment: .leading, spacing: Spacing.lg)
         {
             Text("Set a new password")
-                .font(AppFont.largeTitle);
+                .screenTitle();
             
             CTextField(
                 title: "New Password",

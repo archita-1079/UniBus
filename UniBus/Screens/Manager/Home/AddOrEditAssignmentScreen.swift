@@ -7,7 +7,7 @@
 
 import SwiftUI
 
-enum AddOrEditAssignmentType
+enum AddOrEditType
 {
     case add;
     case edit;
@@ -15,18 +15,15 @@ enum AddOrEditAssignmentType
 
 struct AddOrEditAssignmentScreen: View
 {
-    let type: AddOrEditAssignmentType;
+    let type: AddOrEditType;
     
     var body: some View
     {
         VStack
         {
-            
+            Text((.add == self.type ? "Add" : "Edit") + " Assignment")
+                .screenTitle();
         }
-        .navigationTitle(
-            .add == self.type ? "Add Assignment" : "Edit Assignment"
-        )
-        .navigationBarTitleDisplayMode(.large);
     }
 }
 

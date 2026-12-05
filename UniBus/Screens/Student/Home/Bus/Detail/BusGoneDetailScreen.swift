@@ -13,9 +13,8 @@ struct BusGoneDetailScreen: View
     {
         VStack
         {
-            
+            Text("Journey Expired")
+                .screenTitle();
         }
-        .navigationTitle("Journey Expired")
-        .navigationBarTitleDisplayMode(.large)
     }
 }
