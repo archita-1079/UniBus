@@ -7,15 +7,15 @@
 
 import SwiftUI
 
+enum AddOrEditAssignmentType
+{
+    case add;
+    case edit;
+}
+
 struct AddOrEditAssignmentScreen: View
 {
-    enum ScreenType
-    {
-        case add;
-        case edit;
-    }
-    
-    let type: ScreenType;
+    let type: AddOrEditAssignmentType;
     
     var body: some View
     {

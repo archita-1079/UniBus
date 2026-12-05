@@ -13,7 +13,7 @@ struct ManagerTabView: View
     
     var body: some View {
         
-        NavigationStack
+        NavigationStack(path: self.$router.path)
         {
             TabView {
                 ManagerHomeScreen()
@@ -38,10 +38,8 @@ struct ManagerTabView: View
             ManagerProfileScreen();
         case .fixassignment:
             FixAssignmentScreen()
-        case .editassignment:
-            AddOrEditAssignmentScreen(type: .add)
-       // case .assignbus:
-            
+        case .addoreditassignment(let type):
+            AddOrEditAssignmentScreen(type: type)
         case . route:
             ManagerRoutesScreen()
         case .routedetail:
@@ -69,7 +67,7 @@ struct ManagerTabView: View
         case .pickupstops:
             PickupSpotsScreen()
         case .uploadexcel:
-            ManagerUploadSheets()
+            ManagerUploadExcelSheetScreen()
         case .exportexcel:
             ManagerExportScreen()
         case .changepassword:

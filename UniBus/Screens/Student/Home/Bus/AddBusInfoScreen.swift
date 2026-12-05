@@ -12,8 +12,6 @@ struct AddBusInfoScreen: View
 
     @Environment(AppState.self)
     private var appState;
-    @Environment(\.dismiss)
-    private var dismiss;
 
     @State
     private var busId: Bus.ID?;
@@ -208,8 +206,6 @@ struct AddBusInfoScreen: View
         .padding(.top, Spacing.sm)
         .padding(.bottom, Spacing.lg)
         .background(AppColor.surface.ignoresSafeArea())
-        .navigationBarBackButtonHidden(true)
-        .toolbar(.hidden, for: .navigationBar);
     }
 
 
@@ -341,20 +337,4 @@ struct AddBusInfoScreen: View
 
         self.onSend(seats, destination);
     }
-}
-
-#Preview
-{
-    NavigationStack
-    {
-        AddBusInfoScreen(
-            selectedBusId: MockData.bus(7).id,
-            destinationId: MockData.stopNamed("Campus").id,
-            onSend: { seats, destination in
-                print("Seats report:", seats.pyload);
-                print("Destination report:", destination.pyload);
-            }
-        );
-    }
-    .environment(AppState());
 }

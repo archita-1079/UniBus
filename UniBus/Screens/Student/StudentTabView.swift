@@ -9,11 +9,11 @@ import SwiftUI
 
 struct StudentTabView: View
 {
-    @State private var router = Router<StudentRoute> ();
+    @State private var router = Router<StudentRoute>();
     
     var body: some View {
         
-        NavigationStack
+        NavigationStack(path: self.$router.path)
         {
             TabView {
                 StudentHomeScreen()
@@ -21,7 +21,7 @@ struct StudentTabView: View
                 StudentProfileScreen()
                     .tabItem { Label("Profile", systemImage: "person.circle") }
             }
-            .navigationDestination(for: StudentRoute.self, destination: self.destination)
+            .navigationDestination(for: StudentRoute.self, destination: destination)
             .tint(AppColor.primary)
         }
         .environment(router)
@@ -60,5 +60,7 @@ struct StudentTabView: View
 }
 #Preview
 {
+    let appState = AppState();
     StudentTabView()
+        .environment(appState);
 }

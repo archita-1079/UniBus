@@ -24,7 +24,7 @@ struct RootView: View
                 case .student:
                     StudentTabView();
                 case .manager:
-                    ManagerHomeScreen();
+                    ManagerTabView();
                 }
             }
             .transition(.opacity);

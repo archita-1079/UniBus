@@ -30,12 +30,12 @@ struct ScheduleData: Identifiable
 
 struct ConflictBanner: View
 {
+    @Environment(Router<ManagerRoute>.self) private var router
+    
     let issue: String
 
     var body: some View
     {
-        NavigationLink(value: ManagerRoute.fixassignment)
-        {
             HStack(spacing: Spacing.sm)
             {
                 Image(systemName: "exclamationmark.triangle")
@@ -47,7 +47,7 @@ struct ConflictBanner: View
                     .frame(maxWidth: .infinity, alignment: .leading);
                 
                 Button(action: {
-                    
+                    self.router.push(.fixassignment)
                 }) {
                     Text("Fix")
                         .font(AppFont.bodyStrong)
@@ -63,12 +63,12 @@ struct ConflictBanner: View
                     style: .continuous
                 )
             );
-        }
     }
 }
 
 struct ScheduleCard: View
 {
+    
     let data: ScheduleData;
     
     var body: some View
@@ -124,7 +124,7 @@ struct ScheduleCard: View
                 {
                     ForEach(self.data.issues, id: \.self)
                     { issue in
-                        ConflictBanner(issue: issue);
+                        ConflictBanner(issue: issue)
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -140,8 +140,7 @@ struct ScheduleCard: View
 
 struct ManagerHomeScreen: View
 {
-    @State
-    private var router = Router<ManagerRoute>();
+    @Environment(Router<ManagerRoute>.self) private var router;
     
     @State
     private var searchText: String = "";
@@ -166,15 +165,15 @@ struct ManagerHomeScreen: View
                 
                 Spacer();
                 
-                NavigationLink(value: ManagerRoute.profile)
-                {
                     Text("K")
                         .bold()
                         .frame(width: 50, height: 50)
                         .foregroundStyle(AppColor.surface)
                         .background(AppColor.primary)
-                        .cornerRadius(99);
-                }
+                        .cornerRadius(99)
+                        .onTapGesture {
+                            self.router.push(.profile);
+                        };
             }
             
             VStack(spacing: Spacing.md)
@@ -194,11 +193,15 @@ struct ManagerHomeScreen: View
                 {
                     ForEach(self.scheduleData)
                     { schedule in
-                        ScheduleCard(data: schedule);
+                        
+                        NavigationLink(value: ManagerRoute.addoreditassignment(type: .edit))
+                        {
+                            ScheduleCard(data: schedule);
+                        }
                     }
                 }
                 
-                NavigationLink(value: ManagerRoute.editassignment)
+                NavigationLink(value: ManagerRoute.addoreditassignment(type: .add))
                 {
                     HStack
                     {
@@ -219,9 +222,4 @@ struct ManagerHomeScreen: View
         .padding(Spacing.lg)
         .background(AppColor.background);
     }
-}
-
-#Preview
-{
-    ManagerHomeScreen();
 }

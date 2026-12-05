@@ -10,6 +10,8 @@ import Foundation
 
 struct StudentHomeScreen: View
 {
+    @Environment(Router<StudentRoute>.self) private var router;
+    
     @State private var notificationCount = 0
     
     private let hour = Calendar.current.component(.hour, from: Date.now)
@@ -53,31 +55,27 @@ struct StudentHomeScreen: View
                 .frame(maxWidth: .infinity, alignment: .leading)
                 
                 Button {
-                    
+                    self.router.push(.alert)
                 } label: {
-                    
-                    NavigationLink(value: StudentRoute.alert)
+                    ZStack(alignment: .topTrailing)
                     {
-                        ZStack(alignment: .topTrailing)
-                        {
-                            Circle()
-                                .fill(AppColor.warningTint)
-                                .frame(width: 40)
-                                .overlay {
-                                    Image(systemName: "bell")
-                                        .foregroundColor(AppColor.textPrimary)
-                                        .scaledToFill()
-                                }
-                            if notificationCount > 0
-                            {
-                                Text( notificationCount > 99 ? "99+" : "\(notificationCount)")
-                                    .font(AppFont.caption)
-                                    .foregroundColor(AppColor.surface)
-                                    .padding(6)
-                                    .background(AppColor.danger)
-                                    .clipShape( Circle())
-                                    .offset( x: 7, y: -9)
+                        Circle()
+                            .fill(AppColor.warningTint)
+                            .frame(width: 40)
+                            .overlay {
+                                Image(systemName: "bell")
+                                    .foregroundColor(AppColor.textPrimary)
+                                    .scaledToFill()
                             }
+                        if notificationCount > 0
+                        {
+                            Text( notificationCount > 99 ? "99+" : "\(notificationCount)")
+                                .font(AppFont.caption)
+                                .foregroundColor(AppColor.surface)
+                                .padding(6)
+                                .background(AppColor.danger)
+                                .clipShape( Circle())
+                                .offset( x: 7, y: -9)
                         }
                     }
                 }
@@ -126,18 +124,16 @@ struct StudentHomeScreen: View
             HStack{
                 Spacer()
                 
-                NavigationLink(value: StudentRoute.addbusinfo)
-                {
-                    CButton(text: "Add Bus Info", type: .accent, action: {() -> Void in }, icon: "plus", fullWidth: false)
-                }
+                CButton(
+                    text: "Add Bus Info",
+                    type: .accent,
+                    action: {self.router.push(.addbusinfo)
+                    },
+                    icon: "plus",
+                    fullWidth: false)
             }
         }
         .buttonStyle(PlainButtonStyle())
         .padding();
     }
-}
-
-#Preview
-{
-    StudentHomeScreen()
 }
