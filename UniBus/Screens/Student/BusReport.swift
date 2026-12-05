@@ -97,3 +97,23 @@ enum LiveTripStatus
         }
     }
 }
+// data shown on the "thanks! , sent" screen after
+struct ReportSummary: Identifiable, Hashable
+{
+    let id = UUID();
+    let busNumber: String;
+    let destination: String;
+    let routeText: String;
+    let agreeCount: Int;
+    let waitingStop: String?;
+}
+/// "4:20 PM" style time, used on the bus screens.
+func shortTime(_ date: Date) -> String
+{
+    let formatter = DateFormatter();
+    formatter.calendar = MockClock.calendar;
+    formatter.timeZone = MockClock.calendar.timeZone;
+    formatter.dateFormat = "h:mm a";
+    return formatter.string(from: date);
+}
+

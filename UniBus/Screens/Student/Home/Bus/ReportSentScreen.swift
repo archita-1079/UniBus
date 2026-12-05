@@ -11,8 +11,6 @@ struct ReportSentScreen: View
 {
     let busNumber: String;
     let destination: String;
-
-    /// "Dharampur → Campus"
     let routeText: String;
     let agreeCount: Int;
 
@@ -91,8 +89,6 @@ struct ReportSentScreen: View
                             type: .accent,
                             action: { () -> Void in self.onDone() }
                         );
-
-                        // Dark button; CButton has no matching type.
                         Button
                         {
                             self.onUndo();
