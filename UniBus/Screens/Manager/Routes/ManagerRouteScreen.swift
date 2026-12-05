@@ -13,6 +13,17 @@ struct ManagerRoutesScreen: View
     let routes: [Route];
     let stops: [Stop];
     var onSelect: (Route) -> Void;
+    
+    init(
+        routes: [Route] = MockData.routes,
+        stops: [Stop] = MockData.stops,
+        onSelect: @escaping (Route) -> Void = {(route) -> Void in}
+    ) {
+        self.routes = routes;
+        self.stops = stops;
+        self.onSelect = onSelect;
+        self.search = search;
+    }
 
     @State
     private var search = "";
@@ -28,7 +39,7 @@ struct ManagerRoutesScreen: View
                     Text("Routes")
                         .font(AppFont.largeTitle);
                     Spacer();
-                    NavigationLink(value: ManagerRoute.newroute)
+                    NavigationLink(value: ManagerRoute.addoreditroute(type: .add))
                     {
                         Image(systemName: "plus")
                             .font(.system(size: 18, weight: .semibold))
@@ -98,17 +109,4 @@ struct ManagerRoutesScreen: View
         .foregroundStyle(AppColor.textPrimary)
         .toolbar(.hidden, for: .navigationBar);
     }
-}
-
-#Preview
-{
-    NavigationStack
-    {
-        ManagerRoutesScreen();
-    }
-}
-
-#Preview {
-    ManagerRoutesScreen()
-        .environment(Router<ManagerRoute>());
 }

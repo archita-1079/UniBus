@@ -11,6 +11,8 @@ struct ManagerAddBusOrEditScreen: View
 {
     @Environment(\.dismiss)
     private var dismiss;
+    
+    let type: AddOrEditType;
 
     @State
     private var number = "";
@@ -86,16 +88,6 @@ struct ManagerAddBusOrEditScreen: View
                 .disabled(Int(self.number) == nil || self.registration.trimmingCharacters(in: .whitespaces).isEmpty);
         }
         .padding(Spacing.lg)
-        .background(AppColor.surface.ignoresSafeArea())
-        .navigationBarBackButtonHidden(true)
-        .toolbar(.hidden, for: .navigationBar);
-    }
-}
-
-#Preview
-{
-    NavigationStack
-    {
-        ManagerAddBusOrEditScreen();
+        .background(AppColor.surface.ignoresSafeArea());
     }
 }

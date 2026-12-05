@@ -42,8 +42,6 @@ struct BusBoardingDetailScreen: View
 
                 HStack
                 {
-                    BackButton();
-                    Spacer();
                     ShareLink(item: "Bus \(bus) leaves \(pickup) about \(leavesAt)")
                     {
                         Image(systemName: "square.and.arrow.up")
