@@ -66,41 +66,41 @@ struct ManagerRoutesScreen: View
 
                     if self.search.isEmpty || "\(route.code) \(stops.joined(separator: " "))".localizedCaseInsensitiveContains(self.search)
                     {
-                        NavigationLink(value: ManagerRoute.routedetail)
+                        HStack(spacing: Spacing.md)
                         {
-                            HStack(spacing: Spacing.md)
+                            Text(route.code)
+                                .font(AppFont.captionStrong)
+                                .foregroundStyle(AppColor.primary)
+                                .frame(width: 44, height: 44)
+                                .background(AppColor.primaryTint, in: Circle());
+                            
+                            VStack(alignment: .leading, spacing: 2)
                             {
-                                Text(route.code)
-                                    .font(AppFont.captionStrong)
-                                    .foregroundStyle(AppColor.primary)
-                                    .frame(width: 44, height: 44)
-                                    .background(AppColor.primaryTint, in: Circle());
-
-                                VStack(alignment: .leading, spacing: 2)
-                                {
-                                    Text("\(stops.first ?? "?") → \(stops.last ?? "?")")
-                                        .font(AppFont.headline);
-                                    Text("\(stops.count) stops")
-                                        .font(AppFont.caption)
-                                        .foregroundStyle(AppColor.textSecondary);
-                                }
-
-                                Spacer();
-
-                                Text(isActive ? "Active" : "Inactive")
-                                    .font(AppFont.captionStrong)
-                                    .foregroundStyle(isActive ? AppColor.success : AppColor.textSecondary)
-                                    .padding(.horizontal, Spacing.sm)
-                                    .padding(.vertical, Spacing.xs)
-                                    .background(isActive ? AppColor.successTint : AppColor.background, in: Capsule());
-
-                                Image(systemName: "chevron.right")
+                                Text("\(stops.first ?? "?") → \(stops.last ?? "?")")
+                                    .font(AppFont.headline);
+                                Text("\(stops.count) stops")
+                                    .font(AppFont.caption)
                                     .foregroundStyle(AppColor.textSecondary);
                             }
-                            .padding(Spacing.md)
-                            .overlay(RoundedRectangle(cornerRadius: Radius.lg).stroke(AppColor.border));
+                            
+                            Spacer();
+                            
+                            Text(isActive ? "Active" : "Inactive")
+                                .font(AppFont.captionStrong)
+                                .foregroundStyle(isActive ? AppColor.success : AppColor.textSecondary)
+                                .padding(.horizontal, Spacing.sm)
+                                .padding(.vertical, Spacing.xs)
+                                .background(isActive ? AppColor.successTint : AppColor.background, in: Capsule());
+                            
+                            Image(systemName: "chevron.right")
+                                .foregroundStyle(AppColor.textSecondary);
                         }
-                        .buttonStyle(.plain);
+                        .onTapGesture
+                        {
+                            self.router.push(.routedetail(data: route));
+                        }
+                        .padding(Spacing.md)
+                        .overlay(RoundedRectangle(cornerRadius: Radius.lg).stroke(AppColor.border));
                     }
                 }
             }

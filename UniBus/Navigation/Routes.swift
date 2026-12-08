@@ -50,11 +50,11 @@ enum ManagerRoute: Hashable
     case addoreditassignment(type: AddOrEditType);
     
     case route;
-    case routedetail;
+    case routedetail(data: Route);
     case addoreditroute(type: AddOrEditType);
     
     case fleet;
-    case busdetail;
+    case busdetail(data: Bus);
     case addoreditbus(type: AddOrEditType);
     
     case review;

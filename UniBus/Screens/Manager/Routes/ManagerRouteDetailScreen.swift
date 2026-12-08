@@ -9,11 +9,13 @@ import SwiftUI
 
 struct ManagerRouteDetailScreen: View
 {
+    let data: Route;
+    
     var body: some View
     {
         VStack
         {
-            Text("Gate 2 -> Dharampur")
+            Text(self.data.name)
                 .screenTitle();
             
             Spacer();
@@ -24,5 +26,5 @@ struct ManagerRouteDetailScreen: View
 }
 
 #Preview {
-    ManagerRouteDetailScreen();
+    ManagerRouteDetailScreen(data: MockData.route("R3"));
 }
