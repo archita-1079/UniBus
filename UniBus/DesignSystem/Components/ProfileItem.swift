@@ -59,6 +59,7 @@ struct ProfileItem: View
             if showArrow
             {
                 Image(systemName: "chevron.right")
+                    .font(AppFont.caption)
                     .foregroundStyle(AppColor.textSecondary);
             }
         }
