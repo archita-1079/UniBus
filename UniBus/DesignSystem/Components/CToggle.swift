@@ -12,12 +12,17 @@ struct CToggle: View
     private let title: String
     private let subTitle: String?
     private var isOn: Binding<Bool>
+    private var background: Color
     
-    init(isOn: Binding<Bool>, title: String, subTitle: String? = nil)
+    init(isOn: Binding<Bool>,
+         title: String,
+         subTitle: String? = nil,
+         background: Color = AppColor.surface)
     {
         self.isOn = isOn
         self.title = title
         self.subTitle = subTitle
+        self.background = background
     }
     
     var body: some View
@@ -39,7 +44,7 @@ struct CToggle: View
             }
         }
         .tint(AppColor.primary)
-        .cardStyle()
+        .cardStyle(background: self.background)
     }
     
     

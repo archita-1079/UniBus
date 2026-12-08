@@ -24,6 +24,12 @@ struct StudentCommuteScreen: View
 {
     let data: StudentCommuteData
     
+    private var returnRoute : String {
+        let name = data.route.name.components(separatedBy: " ")
+        return name.reversed().joined(separator: " ")
+    }
+    
+    
     var body: some View
     {
         VStack(spacing: Spacing.md)
@@ -63,7 +69,10 @@ struct StudentCommuteScreen: View
                         text: "Evening • \(data.busScheduledTimeEvening.scheduleText)" ,
                         type: .secondary
                     )
-                    Text("\(data.route.name)")
+                    
+                    
+                    
+                    Text(returnRoute)
                         .font(AppFont.headline)
                     Text("Bus \(data.busNumber) at \(data.estimatedTimeEvening.scheduleText) • \(data.pickup)")
                         .font(AppFont.caption)
@@ -87,7 +96,7 @@ struct StudentCommuteScreen: View
 {
     StudentCommuteScreen(
         data: StudentCommuteData(
-            route: MockData.route("R3"),
+            route: MockData.route("R6"),
             busNumber: 24,
             busScheduledTimeMorning: TimeOfDay(hour: 7, minute: 15),
             busScheduledTimeEvening: TimeOfDay(hour: 6, minute: 00),
