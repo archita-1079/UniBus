@@ -8,7 +8,7 @@
 import Foundation
 
 // MARK: - Usual plan
-struct Assignment: Identifiable, Codable, Hashable
+nonisolated struct Assignment: Identifiable, Codable, Hashable, Sendable
 {
     typealias ID = EntityID<Assignment>;
     
@@ -23,13 +23,13 @@ struct Assignment: Identifiable, Codable, Hashable
     var isActive: Bool;
 }
 
-enum ScheduleEntrySource: String, Codable, Hashable
+nonisolated enum ScheduleEntrySource: String, Codable, Hashable, Sendable
 {
     case usualPlan; // badge "Usual plan"
     case changedToday; // badge "Changed today"
 }
 
-struct ScheduleEntry: Identifiable, Codable, Hashable
+nonisolated struct ScheduleEntry: Identifiable, Codable, Hashable, Sendable
 {
     typealias ID = EntityID<ScheduleEntry>;
     
@@ -42,9 +42,10 @@ struct ScheduleEntry: Identifiable, Codable, Hashable
     var busIds: [Bus.ID];
     var pickupSpotId: PickupSpot.ID;
     var source: ScheduleEntrySource;
+    var assignmentId: Assignment.ID?; // The usual-plan row this will be copied from updated usual plan 
 }
 
-struct DailySchedule: Codable, Hashable
+nonisolated struct DailySchedule: Codable, Hashable, Sendable
 {
     let universityId: University.ID;
     
@@ -56,7 +57,7 @@ struct DailySchedule: Codable, Hashable
 }
 
 // MARK: - Conflicts
-enum ConflictKind: String, Codable, Hashable
+nonisolated enum ConflictKind: String, Codable, Hashable, Sendable
 {
     case busDoubleBooked;
     case driverDoubleBooked;
@@ -64,7 +65,7 @@ enum ConflictKind: String, Codable, Hashable
     case busHasNoDriver;
 }
 
-struct ScheduleConflict: Identifiable, Codable, Hashable
+nonisolated struct ScheduleConflict: Identifiable, Codable, Hashable, Sendable
 {
     typealias ID = EntityID<ScheduleConflict>;
     

@@ -7,11 +7,14 @@
 import SwiftUI
 
 struct ManagerRoutesScreen: View {
-
+    
+    @Environment(Router<ManagerRoute>.self)
+    private var router;
+    
     let routes: [Route]
     let stops: [Stop]
     var onSelect: (Route) -> Void
-
+    
     init(
         routes: [Route] = MockData.routes,
         stops: [Stop] = MockData.stops,
@@ -21,24 +24,24 @@ struct ManagerRoutesScreen: View {
         self.stops = stops
         self.onSelect = onSelect
     }
-
+    
     @State private var search = ""
-
+    
     var body: some View {
-
+        
         ScrollView {
-
+            
             VStack(alignment: .leading, spacing: Spacing.lg) {
-
+                
                 HStack {
-
+                    
                     Text("Routes")
                         .font(AppFont.largeTitle)
-
+                    
                     Spacer()
-
+                    
                     NavigationLink(value: ManagerRoute.addoreditroute(type: .add)) {
-
+                        
                         Image(systemName: "plus")
                             .font(.system(size: 18, weight: .semibold))
                             .foregroundStyle(AppColor.navy)
@@ -46,24 +49,24 @@ struct ManagerRoutesScreen: View {
                             .background(AppColor.accent, in: RoundedRectangle(cornerRadius: Radius.lg))
                     }
                 }
-
+                
                 Label {
-
+                    
                     TextField("Search route or stop", text: $search)
-
+                    
                 } icon: {
-
+                    
                     Image(systemName: "magnifyingglass")
                         .foregroundStyle(AppColor.textSecondary)
                 }
                 .padding(Spacing.md)
                 .background(AppColor.background, in: RoundedRectangle(cornerRadius: Radius.lg));
-
+                
                 ForEach(MockData.routes.filter { $0.universityId == MockData.geuID })
                 { route in
                     let stops = route.stops.compactMap { MockData.stopById[$0.stopId]?.name };
                     let isActive = route.status == .active;
-
+                    
                     if self.search.isEmpty || "\(route.code) \(stops.joined(separator: " "))".localizedCaseInsensitiveContains(self.search)
                     {
                         HStack(spacing: Spacing.md)
@@ -108,11 +111,5 @@ struct ManagerRoutesScreen: View {
         }
         .foregroundStyle(AppColor.textPrimary)
         .toolbar(.hidden, for: .navigationBar)
-    }
-}
-
-#Preview {
-    NavigationStack {
-        ManagerRoutesScreen()
     }
 }

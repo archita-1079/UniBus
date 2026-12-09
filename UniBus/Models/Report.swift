@@ -8,7 +8,7 @@
 import Foundation
 
 // MARK: - Crowd reports (students)
-enum SeatLevel: String, Codable, CaseIterable, Hashable
+nonisolated enum SeatLevel: String, Codable, CaseIterable, Hashable, Sendable
 {
     case empty;
     case some;
@@ -16,7 +16,7 @@ enum SeatLevel: String, Codable, CaseIterable, Hashable
     case full;
 }
 
-enum ReportStatus: String, Codable, Hashable
+nonisolated enum ReportStatus: String, Codable, Hashable, Sendable
 {
     case pending;
     case confirmed;
@@ -24,15 +24,31 @@ enum ReportStatus: String, Codable, Hashable
     case expired;
 }
 
-enum ReportPayload: Codable, Hashable
+nonisolated enum ReportPayload: Codable, Hashable, Sendable
 {
     case seats(SeatLevel);
     case destination(Stop.ID); // "Where is this bus going?"
     case confirmDestination(agrees: Bool); // Heading to Campus? Yes / No, elsewhere
     case confirmRoute(Route.ID, agrees: Bool);
+    
+    /// Value of the `kind` column / `p_kind` argument.
+    var kind: String
+    {
+        switch self
+        {
+        case .seats:
+            return "seats";
+        case .destination:
+            return "destination";
+        case .confirmDestination:
+            return "confirmDestination";
+        case .confirmRoute:
+            return "confirmRoute";
+        }
+    }
 }
 
-struct Report: Identifiable, Codable, Hashable
+nonisolated struct Report: Identifiable, Codable, Hashable, Sendable
 {
     typealias ID = EntityID<Report>;
     
@@ -42,24 +58,136 @@ struct Report: Identifiable, Codable, Hashable
     
     var busId: Bus.ID;
     var tripId: Trip.ID;
-    var pyload: ReportPayload;
+    var payload: ReportPayload;
     var reportedAtStopId: Stop.ID?;
     var createdAt: Date;
     var expiredAt: Date; // seats 30 min / destination 2h (OperatingRules)
     var status: ReportStatus;
+    
+    /// Flat database representation
+    private enum CodingKeys: String, CodingKey
+    {
+        case id;
+        case universityId;
+        case reporterId;
+        case busId;
+        case tripId;
+        
+        case kind;
+        case seatLevel;
+        case stopId;
+        case routeId;
+        case agrees;
+        
+        case reportedAtStopId;
+        case createdAt;
+        case expiredAt;
+        case status;
+    }
+    
+    init(from decoder: Decoder) throws
+    {
+        let c = try decoder.container(keyedBy: CodingKeys.self);
+        self.id = try c.decode(ID.self, forKey: .id);
+        self.universityId = try c.decode(University.ID.self, forKey: .universityId);
+        self.reporterId = try c.decode(User.ID.self, forKey: .reporterId);
+        self.busId = try c.decode(Bus.ID.self, forKey: .busId);
+        self.tripId = try c.decode(Trip.ID.self, forKey: .tripId);
+        self.reportedAtStopId = try c.decodeIfPresent(Stop.ID.self, forKey: .reportedAtStopId);
+        self.createdAt = try c.decode(Date.self, forKey: .createdAt);
+        self.expiredAt = try c.decode(Date.self, forKey: .expiredAt);
+        self.status = try c.decode(ReportStatus.self, forKey: .status);
+            
+        let kind = try c.decode(String.self, forKey: .kind);
+        switch kind
+        {
+        case "seats":
+            self.payload = .seats(
+                try c.decode(
+                    SeatLevel.self,
+                    forKey: .seatLevel
+                )
+            );
+            
+        case "destination":
+            self.payload = .destination(
+                try c.decode(
+                    Stop.ID.self,
+                    forKey: .stopId
+                )
+            );
+            
+        case "confirmDestination":
+            self.payload = .confirmDestination(
+                agrees: try c.decode(
+                    Bool.self,
+                    forKey: .agrees
+                )
+            );
+            
+        case "confirmRoute":
+            self.payload = .confirmRoute(
+                try c.decode(
+                    Route.ID.self,
+                    forKey: .routeId
+                ),
+                agrees: try c.decode(
+                    Bool.self,
+                    forKey: .agrees
+                )
+            );
+            
+        default:
+            throw DecodingError.dataCorruptedError(
+                forKey: .kind,
+                in: c,
+                debugDescription: "Unknown report kind \(kind)"
+            );
+        }
+    }
+    
+    func encode(to encoder: Encoder) throws
+    {
+        var c = encoder.container(keyedBy: CodingKeys.self);
+        
+        try c.encode(id, forKey: .id);
+        try c.encode(universityId, forKey: .universityId);
+        try c.encode(reporterId, forKey: .reporterId);
+        try c.encode(busId, forKey: .busId);
+        try c.encode(tripId, forKey: .tripId);
+        try c.encodeIfPresent(reportedAtStopId, forKey: .reportedAtStopId);
+        try c.encode(createdAt, forKey: .createdAt);
+        try c.encode(expiredAt, forKey: .expiredAt);
+        try c.encode(status, forKey: .status);
+        try c.encode(payload.kind, forKey: .kind);
+            
+        switch payload
+        {
+        case .seats(let level):
+            try c.encode(level, forKey: .seatLevel);
+            
+        case .destination(let stop):
+            try c.encode(stop, forKey: .stopId);
+            
+        case .confirmDestination(let agrees):
+            try c.encode(agrees, forKey: .agrees);
+            
+        case .confirmRoute(let route, let agrees):
+            try c.encode(route, forKey: .routeId);
+            try c.encode(agrees, forKey: .agrees);
+        }
+    }
 }
 
 // MARK: - Contribution
-enum Badge: String, Codable, CaseIterable, Hashable
+nonisolated enum Badge: String, Codable, CaseIterable, Hashable, Sendable
 {
     case helper = "Helper";
     case regular = "Regular";
     case top10 = "Top 10";
-    
-    
 }
 
-struct ContributionStats: Codable, Hashable
+nonisolated struct ContributionStats: Codable, Hashable, Sendable
 {
     var reports: Int;
     var confirmations: Int;
@@ -67,7 +195,7 @@ struct ContributionStats: Codable, Hashable
     var badges: Set<Badge>;
 }
 
-struct ContributionHistoryItem: Codable, Hashable
+nonisolated struct ContributionHistoryItem: Codable, Hashable, Sendable
 {
     var reports: Report.ID;
     var title: String; // "Bus 24 -> Campus"
@@ -76,14 +204,14 @@ struct ContributionHistoryItem: Codable, Hashable
     var status: ReportStatus;
 }
 
-struct Contributions: Codable, Hashable
+nonisolated struct Contributions: Codable, Hashable, Sendable
 {
     var stats: ContributionStats;
     var history: [ContributionHistoryItem];
 }
 
 // MARK: - Live location sharing (anonymous)
-struct LiveLocation: Codable, Hashable
+nonisolated struct LiveLocation: Codable, Hashable, Sendable
 {
     var busId: Bus.ID;
     var tripId: Trip.ID;
@@ -91,4 +219,12 @@ struct LiveLocation: Codable, Hashable
     var speedKph: Double?;
     var headingDegrees: Double?;
     var updatedAt: Date;
+    
+    /// A position older than this is no longer shown as "live".
+    static let freshness: TimeInterval = 90;
+        
+    var isUpdated: Bool
+    {
+        return Date().timeIntervalSince(self.updatedAt) < LiveLocation.freshness;
+    }
 }

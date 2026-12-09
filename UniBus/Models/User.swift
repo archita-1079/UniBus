@@ -8,13 +8,13 @@
 import Foundation
 
 // MARK: - User
-enum UserRole: String, Codable, Hashable
+nonisolated enum UserRole: String, Codable, Hashable, Sendable
 {
     case student;
     case manager;
 }
 
-enum Profile: Codable, Hashable
+nonisolated enum Profile: Codable, Hashable, Sendable
 {
     case student(StudentProfile);
     case manager(ManagerProfile);
@@ -31,7 +31,7 @@ enum Profile: Codable, Hashable
     }
 }
 
-struct User: Identifiable, Codable, Hashable
+nonisolated struct User: Identifiable, Codable, Hashable, Sendable
 {
     typealias ID = EntityID<User>
     
@@ -51,7 +51,7 @@ struct User: Identifiable, Codable, Hashable
 }
 
 // MARK: - Student
-struct StudentProfile: Codable, Hashable
+nonisolated struct StudentProfile: Codable, Hashable, Sendable
 {
     var homeStopID: Stop.ID?;
     var commute: CommuteSchedule;
@@ -61,13 +61,13 @@ struct StudentProfile: Codable, Hashable
 }
 
 /// Schedule pick-up/ drop stop
-struct CommuteSchedule: Codable, Hashable
+nonisolated struct CommuteSchedule: Codable, Hashable, Sendable
 {
     var isSameEveryDay: Bool; // "Same every day" vs "Different each day"
     var days: [DayCommute]; // Monday first, size will be 7 always
 }
 
-struct DayCommute: Codable, Hashable
+nonisolated struct DayCommute: Codable, Hashable, Sendable
 {
     var weekday: Weekday;
     var isEnabled: Bool; // Sat/Sun "Off"
@@ -75,7 +75,7 @@ struct DayCommute: Codable, Hashable
     var evening: TimeOfDay?; // returning time
 }
 
-struct NotificationPreferences: Codable, Hashable
+nonisolated struct NotificationPreferences: Codable, Hashable, Sendable
 {
     var officialAlerts: Bool; // route or pickup changes
     var departureReminders: Bool;
@@ -84,7 +84,7 @@ struct NotificationPreferences: Codable, Hashable
     var sendAlerts: Bool; // master toggle on schedule screen
 }
 
-enum ReportingStatus: String, Codable, Hashable
+nonisolated enum ReportingStatus: String, Codable, Hashable, Sendable
 {
     case allowed;
     case warned;
@@ -92,9 +92,9 @@ enum ReportingStatus: String, Codable, Hashable
 }
 
 // MARK: - Manager
-struct ManagerProfile: Codable, Hashable
+nonisolated struct ManagerProfile: Codable, Hashable, Sendable
 {
-    var lofinId: String; // "mgr.geu.ac.in"
+    var loginId: String; // "mgr.geu.ac.in"
     var isAdmin: Bool; // Only admins create managers
     var mustChangePassword: Bool; // true after being created by an admin
     var createdBy: User.ID?;

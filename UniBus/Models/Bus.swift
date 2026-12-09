@@ -8,7 +8,7 @@
 import Foundation
 
 // MARK: - Driver
-struct Driver: Identifiable, Hashable, Codable
+struct Driver: Identifiable, Hashable, Codable, Sendable
 {
     typealias ID = EntityID<Driver>;
     
@@ -22,13 +22,13 @@ struct Driver: Identifiable, Hashable, Codable
 }
 
 // MARK: - Fleet
-enum BusStatus: String, Codable, Hashable
+enum BusStatus: String, Codable, Hashable, Sendable
 {
     case active;
     case service; // cannot be assign
 }
 
-struct Bus: Identifiable, Codable, Hashable
+struct Bus: Identifiable, Codable, Hashable, Sendable
 {
     typealias ID = EntityID<Bus>;
     
@@ -43,7 +43,7 @@ struct Bus: Identifiable, Codable, Hashable
     var status: BusStatus;
 }
 
-enum BusLiveState: Codable, Hashable
+enum BusLiveState: Codable, Hashable, Sendable
 {
     case onTheWay;
     case departs(TimeOfDay);

@@ -8,13 +8,13 @@
 import Foundation
 
 // MARK: - Stop
-enum StopKind: String, Codable, Hashable
+nonisolated enum StopKind: String, Codable, Hashable, Sendable
 {
     case campus;
     case stop;
 }
 
-struct Stop: Identifiable, Codable, Hashable
+nonisolated struct Stop: Identifiable, Codable, Hashable, Sendable
 {
     typealias ID = EntityID<Stop>;
     
@@ -28,20 +28,20 @@ struct Stop: Identifiable, Codable, Hashable
 }
 
 // MARK: - Route
-enum RouteStatus: String, Codable, Hashable
+nonisolated enum RouteStatus: String, Codable, Hashable, Sendable
 {
     case active;
     case inactive;
 }
 
-struct RouteStop: Codable, Hashable
+nonisolated struct RouteStop: Codable, Hashable, Sendable
 {
     var stopId: Stop.ID;
     var sequence: Int; // 1-based
     var offsetMinutes: Int; // from the route start; 0, 12, 25,...
 }
 
-struct Route: Identifiable, Codable, Hashable
+nonisolated struct Route: Identifiable, Codable, Hashable, Sendable
 {
     typealias ID = EntityID<Route>;
     
@@ -61,12 +61,13 @@ struct Route: Identifiable, Codable, Hashable
     var travelTimeMinutes: Int { self.stops.last?.offsetMinutes ?? 0; }
     
     /// Arriuval time at every stop for a departure
-    func timetable(departing time: TimeOfDay) -> [(stopid: Stop.ID, time: TimeOfDay)] {
+    func timetable(departing time: TimeOfDay) -> [(stopid: Stop.ID, time: TimeOfDay)]
+    {
         self.stops.map{ ($0.stopId, time.adding(minutes: $0.offsetMinutes)); }
     }
 }
 
-enum TripDirection: String, Codable, CaseIterable, Hashable
+nonisolated enum TripDirection: String, Codable, CaseIterable, Hashable, Sendable
 {
     case toCampus;
     case fromCampus;

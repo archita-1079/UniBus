@@ -262,13 +262,3 @@ extension MockData {
             }
         }
 }
-
-extension TimeOfDay
-{
-    /// 08:30 -> "8:30 AM", 16:30 -> "4:30 PM"
-    var scheduleText: String
-    {
-        let hour12 = hour % 12 == 0 ? 12 : hour % 12
-        return String(format: "%d:%02d %@", hour12, minute, hour < 12 ? "AM" : "PM")
-    }
-}

@@ -9,7 +9,7 @@ import Foundation
 import CoreLocation
 
 // MARK: - Typed Identifiers
-nonisolated struct EntityID<Entity>: Hashable, Codable, CustomStringConvertible
+nonisolated struct EntityID<Entity>: Hashable, Codable, CustomStringConvertible, Sendable
 {
     let rawValue: UUID;
     var description: String { self.rawValue.uuidString; }
@@ -28,10 +28,13 @@ nonisolated struct EntityID<Entity>: Hashable, Codable, CustomStringConvertible
         var container = encoder.singleValueContainer();
         try container.encode(rawValue);
     }
+    
+    /// Lowercased UUID string. To use in realtime filters and URLs
+    var lowercased: String { self.rawValue.uuidString.lowercased(); }
 }
 
 // MARK: - Time of day ("08:30")
-nonisolated struct TimeOfDay: Hashable, Comparable, Codable
+nonisolated struct TimeOfDay: Hashable, Comparable, Codable, Sendable
 {
     let hour: Int; // 0...23
     let minute: Int; // 0...59
@@ -78,10 +81,17 @@ nonisolated struct TimeOfDay: Hashable, Comparable, Codable
         let total = ((self.minutesSinceMidnight + minutes) % 1440 + 1440) % 1440;
         return TimeOfDay(hour: total / 60, minute: total % 60);
     }
+    
+    /// 08:30 -> "8:30 AM", 16:30 -> "4:30 PM"
+    var scheduleText: String
+    {
+        let hour12 = hour % 12 == 0 ? 12 : hour % 12
+        return String(format: "%d:%02d %@", hour12, minute, hour < 12 ? "AM" : "PM")
+    }
 }
 
 // MARK: - Calendar day ("2026-12-01")
-nonisolated struct CalendarDay: Hashable, Comparable, Codable
+nonisolated struct CalendarDay: Hashable, Comparable, Codable, Sendable
 {
     let year: Int;
     let month: Int;
@@ -126,6 +136,11 @@ nonisolated struct CalendarDay: Hashable, Comparable, Codable
         (lhs.year, lhs.month, lhs.day) < (rhs.year, rhs.month, rhs.day)
     }
     
+    var isoString: String
+    {
+        return String(format: "%04d-%02d-%02d", self.year, self.month, self.day);
+    }
+    
     func weekday(calendar: Calendar = .current) -> Weekday
     {
         var parts = DateComponents();
@@ -155,7 +170,7 @@ nonisolated enum Weekday: String, Codable, CaseIterable, Hashable
 }
 
 // MARK: - Geography
-struct GeoPoint: Hashable, Codable
+nonisolated struct GeoPoint: Hashable, Codable, Sendable
 {
     var latitude: Double;
     var longitude: Double;
@@ -167,11 +182,34 @@ struct GeoPoint: Hashable, Codable
             longitude: self.longitude
         )
     }
+    
+    init(latitude: Double, longitude: Double)
+    {
+        self.latitude = latitude;
+        self.longitude = longitude;
+    }
+    
+    init(_ coordinate: CLLocationCoordinate2D)
+    {
+        self.latitude = coordinate.latitude;
+        self.longitude = coordinate.longitude;
+    }
 }
 
 // MARK: - "Today only" vs "Update usual plan"
-enum ApplyScope: String, Codable, Hashable
+nonisolated enum ApplyScope: String, Codable, Hashable, Sendable
 {
     case todayonly;
     case usualplan;
+    
+    var rpcvalue: String
+    {
+        switch self
+        {
+        case .todayonly:
+            return "todayOnly";
+        case .usualplan:
+            return "usualPlan";
+        }
+    }
 }

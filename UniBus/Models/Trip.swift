@@ -8,7 +8,7 @@
 import Foundation
 
 // MARK: - Trip
-enum TripPhase: String, Codable, Hashable
+nonisolated enum TripPhase: String, Codable, Hashable, Sendable
 {
     case schedules;
     case boarding;
@@ -17,13 +17,13 @@ enum TripPhase: String, Codable, Hashable
     case cancelled;
 }
 
-enum TripSource: String, Codable, Hashable
+nonisolated enum TripSource: String, Codable, Hashable, Sendable
 {
     case official; // manager assigned
     case crowdReported; // "no offical assignment"
 }
 
-struct Trip: Identifiable, Codable, Hashable
+nonisolated struct Trip: Identifiable, Codable, Hashable, Sendable
 {
     typealias ID = EntityID<Trip>;
     

@@ -8,7 +8,7 @@
 import Foundation
 
 // MARK: - University
-struct University: Identifiable, Codable, Hashable
+nonisolated struct University: Identifiable, Codable, Hashable, Sendable
 {
     typealias ID = EntityID<University>;
     
@@ -23,7 +23,7 @@ struct University: Identifiable, Codable, Hashable
 }
 
 /// Operaing rules
-struct OperatingRules: Codable, Hashable
+nonisolated struct OperatingRules: Codable, Hashable, Sendable
 {
     var seatReportExpiryMinutes: Int = 30;
     var destinationReportExpiryMinutes: Int = 120;
@@ -32,7 +32,7 @@ struct OperatingRules: Codable, Hashable
 }
 
 // MARK: - Campus boarding spots
-struct PickupSpot: Identifiable, Codable, Hashable
+nonisolated struct PickupSpot: Identifiable, Codable, Hashable, Sendable
 {
     typealias ID = EntityID<PickupSpot>;
     
