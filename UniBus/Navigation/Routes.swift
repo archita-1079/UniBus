@@ -36,10 +36,11 @@ enum StudentRoute: Hashable
     case alert;
     
     case profile;
+    case schedule;
     case contribution;
     case routes;
     case privacyandnotification;
-    case editcommute;
+    case commute;
     case saveroute;
 }
 

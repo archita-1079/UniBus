@@ -26,3 +26,11 @@ struct StudentContributionData: Identifiable
     var contributions: Int
     var points: Int
 }
+
+struct StudentContributionScreen: View
+{
+    var body: some View
+    {
+        
+    }
+}

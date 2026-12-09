@@ -9,6 +9,9 @@ import SwiftUI
 
 struct StudentProfileScreen: View
 {
+    @Environment(Router<StudentRoute>.self)
+    private var router;
+    
     var body: some View
     {
         VStack(spacing: Spacing.md)
@@ -44,14 +47,20 @@ struct StudentProfileScreen: View
                 title: "Schedule",
                 subTitle: "Mon-Fri • 7:15 AM and 6:00 PM",
                 showArrow: true
-            );
+            )
+            .onTapGesture{
+                self.router.push(.schedule)
+            };
             
             ProfileItem(
                 icon: "point.topleft.down.to.point.bottomright.curvepath",
                 title: "My Commute",
                 subTitle: "2 routes saved",
                 showArrow: true
-            );
+            )
+            .onTapGesture{
+                self.router.push(.commute)
+            };
             
             ProfileItem(
                 icon: "location",
@@ -65,13 +74,19 @@ struct StudentProfileScreen: View
                 title: "My Contributions",
                 subTitle: "14 reports • 46 points",
                 showArrow: true
-            );
+            )
+            .onTapGesture{
+                self.router.push(.contribution)
+            };
             
             ProfileItem(
                 icon: "shield",
                 title: "Privacy and notifications",
                 showArrow: true
-            );
+            )
+            .onTapGesture{
+                self.router.push(.privacyandnotification)
+            };
             
             ProfileItem(
                 icon: "rectangle.portrait.and.arrow.forward",
