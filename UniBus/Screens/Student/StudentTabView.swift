@@ -34,24 +34,29 @@ struct StudentTabView: View
         {
         case .addbusinfo:
             AddBusInfoScreen()
-                //    case .reportsend:
-                //        ReportSentScreen()
-                //    case .sharingbuslocation:
-                //        SharingBusScreen()
+        //case .reportsend:
+            //ReportSentScreen()
+       // case .sharingbuslocation:
+           // SharingBusScreen()
         case .busontheway:
             BusOnTheWayDetailScreen()
-                //    case .busboarding:
-                //        BusBoardingDetailScreen()
+        case .busboarding(let trip):
+            BusBoardingDetailScreen(trip: trip)
         case .busgone:
             BusGoneDetailScreen()
         case .alert:
             StudentNotificationScreen()
         case .profile:
             StudentProfileScreen()
-                //    case .contribution:
-                //    case .privacyandnotification:
-                //    case .editcommute:
-                //    case .saveroute:
+        case .schedule:
+            StudentScheduleScreen()
+        case .contribution:
+            StudentContributionScreen()
+        case .privacyandnotification:
+            StudentPrivacyAndNorificationScreen()
+        case .commute:
+            StudentCommuteScreen()
+       // case .saveroute:
         default:
             StudentHomeScreen()
         }

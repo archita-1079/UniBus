@@ -30,16 +30,17 @@ enum StudentRoute: Hashable
     
     /// Bus Detail Screens
     case busontheway;
-    case busboarding;
+    case busboarding(trip: Trip);
     case busgone;
     
     case alert;
     
     case profile;
+    case schedule;
     case contribution;
     case routes;
     case privacyandnotification;
-    case editcommute;
+    case commute;
     case saveroute;
 }
 
@@ -50,11 +51,11 @@ enum ManagerRoute: Hashable
     case addoreditassignment(type: AddOrEditType);
     
     case route;
-    case routedetail;
+    case routedetail(data: Route);
     case addoreditroute(type: AddOrEditType);
     
     case fleet;
-    case busdetail;
+    case busdetail(data: Bus);
     case addoreditbus(type: AddOrEditType);
     
     case review;

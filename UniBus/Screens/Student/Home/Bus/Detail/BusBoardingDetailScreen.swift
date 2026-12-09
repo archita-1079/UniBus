@@ -34,25 +34,8 @@ struct BusBoardingDetailScreen: View
 
         VStack(spacing: Spacing.md)
         {
-            ZStack
-            {
-                Text("Bus \(bus)")
-                    .font(AppFont.title);
-
-                HStack
-                {
-                    Spacer();
-
-                    ShareLink(item: "Bus \(bus) leaves \(pickup) about \(leavesAt)")
-                    {
-                        Image(systemName: "square.and.arrow.up")
-                            .font(.system(size: 14, weight: .semibold))
-                            .foregroundStyle(AppColor.navy)
-                            .frame(width: 36, height: 36)
-                            .background(AppColor.background, in: Circle());
-                    }
-                }
-            }
+            Text("Bus \(bus)")
+                .screenTitle();
 
             ScrollView
             {
@@ -179,11 +162,19 @@ struct BusBoardingDetailScreen: View
             }
             .scrollIndicators(.hidden);
         }
+        .toolbar
+        {
+            ToolbarItem(placement: .topBarTrailing)
+            {
+                ShareLink(item: "Bus \(bus) leaves \(pickup) about \(leavesAt)")
+                {
+                    Image(systemName: "square.and.arrow.up");
+                }
+            }
+        }
         .foregroundStyle(AppColor.textPrimary)
         .padding(.horizontal, Spacing.lg)
         .background(AppColor.surface.ignoresSafeArea())
-        .navigationBarBackButtonHidden(true)
-        .toolbar(.hidden, for: .navigationBar)
         .animation(.easeInOut(duration: 0.2), value: self.hasAnswered);
     }
 }

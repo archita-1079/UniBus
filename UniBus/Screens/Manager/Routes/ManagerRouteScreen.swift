@@ -57,64 +57,50 @@ struct ManagerRoutesScreen: View {
                         .foregroundStyle(AppColor.textSecondary)
                 }
                 .padding(Spacing.md)
-                .background(AppColor.background, in: RoundedRectangle(cornerRadius: Radius.lg))
+                .background(AppColor.background, in: RoundedRectangle(cornerRadius: Radius.lg));
 
-                ForEach(self.routes.filter {
-                    $0.universityId == MockData.geuID
-                }) { route in
+                ForEach(MockData.routes.filter { $0.universityId == MockData.geuID })
+                { route in
+                    let stops = route.stops.compactMap { MockData.stopById[$0.stopId]?.name };
+                    let isActive = route.status == .active;
 
-                    let routeStops = route.stops.compactMap {
-                        MockData.stopById[$0.stopId]?.name
-                    }
-
-                    let isActive = route.status == .active
-
-                    if search.isEmpty ||
-                        "\(route.code) \(routeStops.joined(separator: " "))"
-                        .localizedCaseInsensitiveContains(search) {
-
-                        NavigationLink(value: ManagerRoute.routedetail) {
-
-                            HStack(spacing: Spacing.md) {
-
-                                Text(route.code)
-                                    .font(AppFont.captionStrong)
-                                    .foregroundStyle(AppColor.primary)
-                                    .frame(width: 44, height: 44)
-                                    .background(AppColor.primaryTint, in: Circle())
-
-                                VStack(alignment: .leading, spacing: 2) {
-
-                                    Text("\(routeStops.first ?? "?") → \(routeStops.last ?? "?")")
-                                        .font(AppFont.headline)
-
-                                    Text("\(routeStops.count) stops")
-                                        .font(AppFont.caption)
-                                        .foregroundStyle(AppColor.textSecondary)
-                                }
-
-                                Spacer()
-
-                                Text(isActive ? "Active" : "Inactive")
-                                    .font(AppFont.captionStrong)
-                                    .foregroundStyle(isActive ? AppColor.success : AppColor.textSecondary)
-                                    .padding(.horizontal, Spacing.sm)
-                                    .padding(.vertical, Spacing.xs)
-                                    .background(
-                                        isActive ? AppColor.successTint : AppColor.background,
-                                        in: Capsule()
-                                    )
-
-                                Image(systemName: "chevron.right")
-                                    .foregroundStyle(AppColor.textSecondary)
+                    if self.search.isEmpty || "\(route.code) \(stops.joined(separator: " "))".localizedCaseInsensitiveContains(self.search)
+                    {
+                        HStack(spacing: Spacing.md)
+                        {
+                            Text(route.code)
+                                .font(AppFont.captionStrong)
+                                .foregroundStyle(AppColor.primary)
+                                .frame(width: 44, height: 44)
+                                .background(AppColor.primaryTint, in: Circle());
+                            
+                            VStack(alignment: .leading, spacing: 2)
+                            {
+                                Text("\(stops.first ?? "?") → \(stops.last ?? "?")")
+                                    .font(AppFont.headline);
+                                Text("\(stops.count) stops")
+                                    .font(AppFont.caption)
+                                    .foregroundStyle(AppColor.textSecondary);
                             }
-                            .padding(Spacing.md)
-                            .overlay(
-                                RoundedRectangle(cornerRadius: Radius.lg)
-                                    .stroke(AppColor.border)
-                            )
+                            
+                            Spacer();
+                            
+                            Text(isActive ? "Active" : "Inactive")
+                                .font(AppFont.captionStrong)
+                                .foregroundStyle(isActive ? AppColor.success : AppColor.textSecondary)
+                                .padding(.horizontal, Spacing.sm)
+                                .padding(.vertical, Spacing.xs)
+                                .background(isActive ? AppColor.successTint : AppColor.background, in: Capsule());
+                            
+                            Image(systemName: "chevron.right")
+                                .foregroundStyle(AppColor.textSecondary);
                         }
-                        .buttonStyle(.plain)
+                        .onTapGesture
+                        {
+                            self.router.push(.routedetail(data: route));
+                        }
+                        .padding(Spacing.md)
+                        .overlay(RoundedRectangle(cornerRadius: Radius.lg).stroke(AppColor.border));
                     }
                 }
             }

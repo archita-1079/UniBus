@@ -40,16 +40,18 @@ struct ManagerTabView: View
             FixAssignmentScreen()
         case .addoreditassignment(let type):
             AddOrEditAssignmentScreen(type: type)
+            
         case .route:
             ManagerRoutesScreen()
-        case .routedetail:
-            ManagerRouteDetailScreen()
+        case .routedetail(let data):
+            ManagerRouteDetailScreen(data: data)
         case .addoreditroute(let type):
             ManagerRouteAddNewOrEditScreen(type: type)
+            
         case .fleet:
             ManagerFleetScreen()
-        case .busdetail:
-            ManagerBusDetailScreen()
+        case .busdetail(let data):
+            ManagerBusDetailScreen(data: data);
         case .addoreditbus(type: let type):
             ManagerAddBusOrEditScreen(type: type);
         //case .review:

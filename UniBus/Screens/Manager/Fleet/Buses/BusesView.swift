@@ -76,7 +76,7 @@ struct BusCardManager: View
 struct BusesView: View
 {
     @Environment(Router<ManagerRoute>.self)
-    private var router;
+    private var route;
     
     @State
     private var searchText: String = "";
@@ -136,10 +136,7 @@ struct BusesView: View
             {
                 ForEach(self.buses)
                 { bus in
-                    BusCardManager(data: bus)
-                        .onTapGesture {
-                            self.router.push(.addoreditbus(type: .edit));
-                        };
+                    BusCardManager(data: bus);
                 }
             }
         }

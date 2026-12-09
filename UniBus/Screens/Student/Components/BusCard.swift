@@ -12,6 +12,15 @@ enum Status
     case ontheway;
     case boarding;
     case gone;
+    
+    var label: String {
+        switch(self)
+        {
+        case .ontheway: return "On The Way"
+        case .boarding: return "Boarding"
+        case .gone: return "Gone"
+        }
+    }
 }
 
 struct Time
@@ -26,9 +35,9 @@ struct BusCard: View {
     let busStatus: Status
     let time: TimeOfDay?
     let pickUp: String?
-    let route: String
+    let route: String?
     
-    init(busNumber: Int, busStatus: Status, time: TimeOfDay? = nil, pickUp: String? = nil, route: String)
+    init(busNumber: Int, busStatus: Status, time: TimeOfDay? = nil, pickUp: String? = nil, route: String? = nil)
     {
         self.busNumber = busNumber
         self.busStatus = busStatus
@@ -139,9 +148,12 @@ struct BusCard: View {
               
                 if(busStatus == .gone)
                 {
-                    Text(route)
-                        .font(AppFont.caption)
-                        .foregroundStyle(AppColor.textSecondary)
+                    if let route = self.route
+                    {
+                        Text(route)
+                            .font(AppFont.caption)
+                            .foregroundStyle(AppColor.textSecondary)
+                    }
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -160,5 +172,5 @@ struct BusCard: View {
 }
 
 #Preview {
-    BusCard( busNumber: 24, busStatus: .ontheway,time: .init(hour: 7, minute: 15), route: "1->2")
+    BusCard( busNumber: 24, busStatus: .ontheway, time: .init(hour: 7, minute: 15), route: "1->2")
 }
