@@ -6,55 +6,55 @@
 
 import SwiftUI
 
-struct ManagerRoutesScreen: View
-{
-    @Environment(Router<ManagerRoute>.self) private var router;
+struct ManagerRoutesScreen: View {
 
-    let routes: [Route];
-    let stops: [Stop];
-    var onSelect: (Route) -> Void;
-    
+    let routes: [Route]
+    let stops: [Stop]
+    var onSelect: (Route) -> Void
+
     init(
         routes: [Route] = MockData.routes,
         stops: [Stop] = MockData.stops,
-        onSelect: @escaping (Route) -> Void = {(route) -> Void in}
+        onSelect: @escaping (Route) -> Void = { route in }
     ) {
-        self.routes = routes;
-        self.stops = stops;
-        self.onSelect = onSelect;
-        self.search = search;
+        self.routes = routes
+        self.stops = stops
+        self.onSelect = onSelect
     }
 
-    @State
-    private var search = "";
+    @State private var search = ""
 
-    var body: some View
-    {
-        ScrollView
-        {
-            VStack(alignment: .leading, spacing: Spacing.lg)
-            {
-                HStack
-                {
+    var body: some View {
+
+        ScrollView {
+
+            VStack(alignment: .leading, spacing: Spacing.lg) {
+
+                HStack {
+
                     Text("Routes")
-                        .font(AppFont.largeTitle);
-                    Spacer();
-                    NavigationLink(value: ManagerRoute.addoreditroute(type: .add))
-                    {
+                        .font(AppFont.largeTitle)
+
+                    Spacer()
+
+                    NavigationLink(value: ManagerRoute.addoreditroute(type: .add)) {
+
                         Image(systemName: "plus")
                             .font(.system(size: 18, weight: .semibold))
                             .foregroundStyle(AppColor.navy)
                             .frame(width: 48, height: 48)
-                            .background(AppColor.accent, in: RoundedRectangle(cornerRadius: Radius.lg));
+                            .background(AppColor.accent, in: RoundedRectangle(cornerRadius: Radius.lg))
                     }
                 }
 
-                Label
-                {
-                    TextField("Search route or stop", text: self.$search);
+                Label {
+
+                    TextField("Search route or stop", text: $search)
+
                 } icon: {
+
                     Image(systemName: "magnifyingglass")
-                        .foregroundStyle(AppColor.textSecondary);
+                        .foregroundStyle(AppColor.textSecondary)
                 }
                 .padding(Spacing.md)
                 .background(AppColor.background, in: RoundedRectangle(cornerRadius: Radius.lg));
@@ -104,9 +104,15 @@ struct ManagerRoutesScreen: View
                     }
                 }
             }
-            .padding(Spacing.lg);
+            .padding(Spacing.lg)
         }
         .foregroundStyle(AppColor.textPrimary)
-        .toolbar(.hidden, for: .navigationBar);
+        .toolbar(.hidden, for: .navigationBar)
+    }
+}
+
+#Preview {
+    NavigationStack {
+        ManagerRoutesScreen()
     }
 }

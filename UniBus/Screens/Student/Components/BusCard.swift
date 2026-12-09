@@ -12,6 +12,15 @@ enum Status
     case ontheway;
     case boarding;
     case gone;
+    
+    var label: String {
+        switch(self)
+        {
+        case .ontheway: return "On The Way"
+        case .boarding: return "Boarding"
+        case .gone: return "Gone"
+        }
+    }
 }
 
 struct Time

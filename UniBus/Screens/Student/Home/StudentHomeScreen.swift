@@ -181,7 +181,7 @@ struct StudentHomeScreen: View
                     {
                         ForEach(groupedData[.boarding] ?? [])
                         { data in
-                            NavigationLink(value: StudentRoute.busboarding)
+                            NavigationLink(value: StudentRoute.busboarding(trip: MockData.trips.first!))
                             {
                                 BusCard(busNumber: data.busNumber, busStatus: .boarding, time: TimeOfDay(hour: 7, minute: 30), pickUp: data.pickup?.name)
                             }

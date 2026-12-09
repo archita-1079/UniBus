@@ -5,7 +5,6 @@
 //  Created by super  charge1 on 30/11/26.
 
 import SwiftUI
-
 struct BusBoardingDetailScreen: View
 {
     let trip: Trip;

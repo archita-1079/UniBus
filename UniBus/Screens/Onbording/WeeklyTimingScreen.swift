@@ -4,10 +4,6 @@
 //
 //  Created by Super Charge 1 on 30/11/26.
 //
-//  Student onboarding, "Different each day": morning / evening time for each weekday.
-//  Starts from the student's saved CommuteSchedule (MockData) and saves back into
-//  StudentProfile.commute and NotificationPreferences.sendAlerts.
-//
 
 import SwiftUI
 
@@ -16,13 +12,11 @@ struct WeeklyTimingScreen: View
     @Environment(AppState.self) private var appState;
     @Environment(Router<AuthRoute>.self) private var router;
 
-    /// Monday first, always 7 days (same as CommuteSchedule.days)
     @State
     private var days: [DayCommute];
     @State
     private var sendAlerts = true;
 
-    /// Mon-Fri 8:00 AM / 6:00 PM, Sat and Sun off (same as MockData.commuteSame)
     static var defaultDays: [DayCommute]
     {
         return MockData.commuteSame(TimeOfDay(hour: 8), TimeOfDay(hour: 18)).days;
@@ -35,13 +29,12 @@ struct WeeklyTimingScreen: View
         self._days = State(initialValue: days);
     }
 
-    /// The signed-in student; the sample student (Aarav) when nobody is signed in (previews)
     private var student: User
     {
         return self.appState.user ?? MockData.sampleStudent;
     }
 
-    /// monday -> "Mon"
+    
     private func shortName(_ day: Weekday) -> String
     {
         return String(day.rawValue.prefix(3)).capitalized;
@@ -131,7 +124,7 @@ struct WeeklyTimingScreen: View
                 text: "Save and continue",
                 type: .primary,
                 action: {
-                    let user = self.saveToProfile();
+                    _ = self.saveToProfile();
                     self.router.popToRoot();
                     self.appState.completeOnboarding(for: MockData.sampleStudent);
                 }
@@ -141,9 +134,6 @@ struct WeeklyTimingScreen: View
         .onAppear { self.loadFromProfile(); };
     }
 
-    // MARK: - Profile
-
-    /// Starts from the student's saved per-day timings and alert setting
     private func loadFromProfile() -> Void
     {
         guard case .student(let profile) = self.student.profile else { return }
@@ -155,8 +145,6 @@ struct WeeklyTimingScreen: View
         self.sendAlerts = profile.notifications.sendAlerts;
     }
 
-    /// Writes the per-day timings and the alert setting into the student's profile.
-    /// Returns the updated student (the sample student when nobody is signed in).
     private func saveToProfile() -> User
     {
         var user = self.student;
@@ -171,8 +159,6 @@ struct WeeklyTimingScreen: View
         self.appState.beginSession(for: user);
         return user;
     }
-
-    // MARK: - Bindings
 
     private func isOnBinding(day: Int) -> Binding<Bool>
     {
@@ -199,7 +185,6 @@ struct WeeklyTimingScreen: View
         );
     }
 
-    /// Lets a DatePicker edit a TimeOfDay
     private func timeBinding(day: Int, isMorning: Bool) -> Binding<Date>
     {
         return Binding<Date>(
@@ -228,7 +213,6 @@ struct WeeklyTimingScreen: View
 
 #Preview
 {
-    /// Signed in as the MockData sample student (Aarav): Mon 8–6, Tue 11–4:30, Wed 8–4:30, Thu 8–6, Fri 11–4:30
     let appState = AppState();
     appState.beginSession(for: MockData.sampleStudent);
 

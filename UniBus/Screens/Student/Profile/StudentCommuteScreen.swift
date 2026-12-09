@@ -22,7 +22,15 @@ struct StudentCommuteData: Identifiable
 
 struct StudentCommuteScreen: View
 {
-    let data: StudentCommuteData
+    let data: StudentCommuteData = StudentCommuteData(
+        route: MockData.route("R6"),
+        busNumber: 24,
+        busScheduledTimeMorning: TimeOfDay(hour: 7, minute: 15),
+        busScheduledTimeEvening: TimeOfDay(hour: 6, minute: 00),
+        estimatedTimeMorning: TimeOfDay(hour: 7, minute: 28),
+        estimatedTimeEvening: TimeOfDay(hour: 6, minute: 10),
+        pickup: "Gate 2"
+    )
     
     private var returnRoute : String {
         let name = data.route.name.components(separatedBy: " ")
@@ -94,15 +102,5 @@ struct StudentCommuteScreen: View
 
 #Preview
 {
-    StudentCommuteScreen(
-        data: StudentCommuteData(
-            route: MockData.route("R6"),
-            busNumber: 24,
-            busScheduledTimeMorning: TimeOfDay(hour: 7, minute: 15),
-            busScheduledTimeEvening: TimeOfDay(hour: 6, minute: 00),
-            estimatedTimeMorning: TimeOfDay(hour: 7, minute: 28),
-            estimatedTimeEvening: TimeOfDay(hour: 6, minute: 10),
-            pickup: "Gate 2"
-        )
-    )
+    StudentCommuteScreen()
 }
