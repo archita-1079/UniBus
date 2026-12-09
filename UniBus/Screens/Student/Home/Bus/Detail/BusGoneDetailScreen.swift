@@ -16,32 +16,6 @@ struct GoneTripData: Identifiable
     let goneBusTimeEnd: TimeOfDay
 }
 
-struct UpcomingTripData: Identifiable
-{
-    let id = UUID()
-
-    let busNumber: Int
-    let busStatus: Status
-    let estimatedArrival: TimeOfDay?
-    let estimatedDeparture: TimeOfDay?
-    let pickup: PickupSpot?
-    
-    init(
-        busNumber: Int,
-        busStatus: Status,
-        estimatedArrival: TimeOfDay? = nil,
-        estimatedDeparture: TimeOfDay? = nil,
-        pickup: PickupSpot? = nil)
-    {
-        self.busNumber = busNumber
-        self.busStatus = busStatus
-        self.estimatedArrival = estimatedArrival
-        self.estimatedDeparture = estimatedDeparture
-        self.pickup = pickup
-    }
-    
-}
-
 struct BusGoneDetailScreen: View
 {
     @State
@@ -68,12 +42,8 @@ struct BusGoneDetailScreen: View
     {
         VStack(alignment: .leading, spacing: Spacing.md)
         {
-            HStack
-            {
                 Text("Journey Expired")
                     .screenTitle();
-                Spacer()
-                CButton(text: "", type: .secondary, action: {() -> Void in}, icon: "square.and.arrow.up", fullWidth: false)            }
             
             VStack(alignment: .leading, spacing: Spacing.xs)
             {
@@ -85,8 +55,9 @@ struct BusGoneDetailScreen: View
                         Image(systemName: "checkmark")
                     }
                 Text("This trip has finished")
-                    .font(AppFont.title)
+                    .font(AppFont.headline)
                 Text("Left \(goneData.goneBusTimeStart.scheduleText) • Reached \(goneData.route.name.components(separatedBy: " ").last!) at \(goneData.goneBusTimeEnd.scheduleText)")
+                    .font(AppFont.caption)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .cardStyle(background: AppColor.background)
@@ -120,11 +91,23 @@ struct BusGoneDetailScreen: View
         }
         .padding(.horizontal, Spacing.md)
         .padding(.vertical, Spacing.lg)
-        
+        .toolbar {
+            ToolbarItem (placement: .topBarTrailing)
+            {
+                ShareLink(
+                    item: "This bus reached campus by \(goneData.goneBusTimeEnd.scheduleText)"
+                )
+                {
+                    Image(systemName: "square.and.arrow.up")
+                }
+                
+            }
+        }
     }
 }
 
 #Preview
 {
+    
     BusGoneDetailScreen()
 }

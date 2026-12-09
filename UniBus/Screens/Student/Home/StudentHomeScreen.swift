@@ -8,18 +8,16 @@
 import SwiftUI
 import Foundation
 
-struct StudentHomeScreen: View
+struct StudentHomeData: Identifiable
 {
-    @Environment(Router<StudentRoute>.self) private var router;
+    let id = UUID()
     
-    @State private var notificationCount = 0
+    let route: Route
+    let hour = Calendar.current.component(.hour, from: Date.now)
     
-    private let hour = Calendar.current.component(.hour, from: Date.now)
-
-    private var currentTime: String {
+    var currentTime: String {
         Date.now.formatted(date: .omitted, time: .shortened) }
-    
-    private var timeOfDay: String
+    var timeOfDay: String
     {
         switch(hour)
         {
@@ -33,9 +31,66 @@ struct StudentHomeScreen: View
             return "Night"
         }
     }
+    var isGoingHome: Bool { (13...18).contains(hour)}
     
-    private var isGoingHome: Bool { (13...18).contains(hour)}
+}
+
+struct UpcomingTripData: Identifiable
+{
+    let id = UUID()
+
+    let busNumber: Int
+    let busStatus: Status
+    let estimatedArrival: TimeOfDay?
+    let estimatedDeparture: TimeOfDay?
+    let pickup: PickupSpot?
     
+    init(
+        busNumber: Int,
+        busStatus: Status,
+        estimatedArrival: TimeOfDay? = nil,
+        estimatedDeparture: TimeOfDay? = nil,
+        pickup: PickupSpot? = nil)
+    {
+        self.busNumber = busNumber
+        self.busStatus = busStatus
+        self.estimatedArrival = estimatedArrival
+        self.estimatedDeparture = estimatedDeparture
+        self.pickup = pickup
+    }
+    
+}
+
+struct StudentHomeScreen: View
+{
+    @Environment(Router<StudentRoute>.self) private var router;
+    
+    @State private var notificationCount = 0
+    
+    var homeData: StudentHomeData = StudentHomeData(route: MockData.route("R7"))
+    var busData: [UpcomingTripData] = [
+        UpcomingTripData(
+            busNumber: 12,
+            busStatus: .ontheway,
+            estimatedArrival: TimeOfDay(hour: 7, minute: 28)),
+        UpcomingTripData(
+            busNumber: 31,
+            busStatus: .ontheway,
+            estimatedArrival: TimeOfDay(hour: 12, minute: 00)),
+        UpcomingTripData(
+            busNumber: 18,
+            busStatus: .boarding,
+            estimatedDeparture: TimeOfDay(hour: 1, minute: 10),
+            pickup: MockData.pickupSpot("Ground") ),
+        UpcomingTripData(
+            busNumber: 12,
+            busStatus: .gone )]
+    var reversedRoute: String {
+        homeData.route.name
+            .components(separatedBy: " ")
+            .reversed()
+            .joined(separator: " ")
+    }
    
     var body: some View
     {
@@ -45,11 +100,11 @@ struct StudentHomeScreen: View
             {
                 VStack(alignment: .leading, spacing: Spacing.xs)
                 {
-                    Text( "\(timeOfDay) : \(currentTime) ")
+                    Text( "\(homeData.timeOfDay) : \(homeData.currentTime) ")
                         .font(AppFont.caption)
                         .foregroundStyle(AppColor.textSecondary)
                     
-                    Text(isGoingHome ? "Going Home" : "Going Campus")
+                    Text(homeData.isGoingHome ? "Going Home" : "Going Campus")
                         .screenTitle();
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -81,43 +136,80 @@ struct StudentHomeScreen: View
                 }
             }
             
+           
+            Label(
+                homeData.isGoingHome ? homeData.route.name : reversedRoute,
+                systemImage: "point.bottomleft.forward.to.point.topright.scurvepath"
+            )
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, Spacing.md)
+            .padding(.vertical, Spacing.lg)
+            .background(AppColor.primaryTint)
+            .cornerRadius(Radius.lg)
+            .foregroundStyle(AppColor.primary)
+            .font(AppFont.bodyStrong)
+            
+            Label(
+                "Use my Current Location",
+                systemImage: "dot.scope"
+            )
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, Spacing.md)
+            .padding(.vertical, Spacing.lg)
+            .font(AppFont.captionStrong)
             
             
-            Section
-            {
-                NavigationLink(value: StudentRoute.busontheway)
-                {
-                    BusCard(busNumber: 14, busStatus: .ontheway, route: "Rajpur Road -> Campus")
-                }
-            } header: {
-                Text("On The Way")
-                    .font(AppFont.captionStrong)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-            }
             
-            Section
-            {
-                NavigationLink(value: StudentRoute.busboarding(trip: MockData.todayTrips.first!))
-                {
-                    BusCard(busNumber: 14, busStatus: .boarding, route: "Rajpur Road -> Campus")
-                }
-            } header: {
-                Text("Boarding")
-                    .font(AppFont.captionStrong)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-            }
+            let groupedData = Dictionary(grouping: busData, by: {$0.busStatus})
             
-            Section
-            {
-                NavigationLink(value: StudentRoute.busgone)
-                {
-                    BusCard(busNumber: 14, busStatus: .gone, route: "Rajpur Road -> Campus")
-                }
-            } header: {
-                Text("Journey Expired")
-                    .font(AppFont.captionStrong)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-            }
+                    Section
+                    {
+                        ForEach(groupedData[.ontheway] ?? [])
+                        { data in
+                            NavigationLink(value: StudentRoute.busontheway)
+                            {
+                                BusCard(busNumber: data.busNumber, busStatus: .ontheway, time: data.estimatedArrival)
+                            }
+                        }
+                    } header: {
+                        Text("On The Way")
+                            .font(AppFont.captionStrong)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                    
+                    Section
+                    {
+                        ForEach(groupedData[.boarding] ?? [])
+                        { data in
+                            NavigationLink(value: StudentRoute.busboarding)
+                            {
+                                BusCard(busNumber: data.busNumber, busStatus: .boarding, time: TimeOfDay(hour: 7, minute: 30), pickUp: data.pickup?.name)
+                            }
+                        }
+                    } header: {
+                        Text("Boarding")
+                            .font(AppFont.captionStrong)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                    
+                    Section
+                    {
+                        ForEach(groupedData[.gone] ?? [])
+                        { data in
+                            NavigationLink(value: StudentRoute.busgone)
+                            {
+                                BusCard(
+                                    busNumber: data.busNumber,
+                                    busStatus: .gone,
+                                    route: homeData.route.name
+                                )
+                            }
+                        }
+                    } header: {
+                        Text("Journey Expired")
+                            .font(AppFont.captionStrong)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                    }
             
             Spacer()
             
@@ -136,4 +228,10 @@ struct StudentHomeScreen: View
         .buttonStyle(PlainButtonStyle())
         .padding();
     }
+}
+
+#Preview
+{
+    StudentHomeScreen()
+        .environment(Router<StudentRoute>())
 }
