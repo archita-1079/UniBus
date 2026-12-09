@@ -16,32 +16,6 @@ struct GoneTripData: Identifiable
     let goneBusTimeEnd: TimeOfDay
 }
 
-struct UpcomingTripData: Identifiable
-{
-    let id = UUID()
-
-    let busNumber: Int
-    let busStatus: Status
-    let estimatedArrival: TimeOfDay?
-    let estimatedDeparture: TimeOfDay?
-    let pickup: PickupSpot?
-    
-    init(
-        busNumber: Int,
-        busStatus: Status,
-        estimatedArrival: TimeOfDay? = nil,
-        estimatedDeparture: TimeOfDay? = nil,
-        pickup: PickupSpot? = nil)
-    {
-        self.busNumber = busNumber
-        self.busStatus = busStatus
-        self.estimatedArrival = estimatedArrival
-        self.estimatedDeparture = estimatedDeparture
-        self.pickup = pickup
-    }
-    
-}
-
 struct BusGoneDetailScreen: View
 {
     @State
