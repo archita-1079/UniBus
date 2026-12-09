@@ -2,18 +2,11 @@
 //  StopSetupScreen.swift
 //  UniBus
 //
-//  Student onboarding: home stop + "same every day" times.
-//  Stops come from MockData; the choice is saved into the student's profile
-//  (StudentProfile.homeStopID and StudentProfile.commute).
-//
-
-
 
 import SwiftUI
 
 
 enum CommuteTimes {
-    /// Times offered in the Morning pickup / Evening return menus
     static let morning: [TimeOfDay] = [
         TimeOfDay(hour: 7), TimeOfDay(hour: 7, minute: 30), TimeOfDay(hour: 8),
         TimeOfDay(hour: 8, minute: 30), TimeOfDay(hour: 9), TimeOfDay(hour: 11)
@@ -22,8 +15,7 @@ enum CommuteTimes {
         TimeOfDay(hour: 13), TimeOfDay(hour: 16), TimeOfDay(hour: 16, minute: 30),
         TimeOfDay(hour: 17), TimeOfDay(hour: 18), TimeOfDay(hour: 19)
     ]
-
-    /// 8:00 → "8:00 AM", 16:30 → "4:30 PM"
+    
     static func text(_ time: TimeOfDay) -> String
     {
         let hour12 = time.hour % 12 == 0 ? 12 : time.hour % 12
@@ -47,9 +39,6 @@ struct StopSetupScreen: View {
     @State private var morning = "8:00 AM"
     @State private var evening = "6:00 PM"
 
-    // MARK: - Data from MockData
-
-    /// The signed-in student; the sample student (Aarav) when nobody is signed in (previews)
     private var student: User
     {
         return self.appState.user ?? MockData.sampleStudent
@@ -73,7 +62,7 @@ struct StopSetupScreen: View {
 
             // Title
             VStack(alignment: .leading, spacing: Spacing.xs) {
-                Text("Your bus stop")
+                Text("Plan Your Commute")
                     .screenTitle();
 
                 Text("Pick the stop where you usually get on or off.")
@@ -171,9 +160,6 @@ struct StopSetupScreen: View {
         .onAppear { self.loadFromProfile() }
     }
 
-    // MARK: - Actions
-
-    /// Starts from what the student already saved (MockData profile), if anything
     private func loadFromProfile() -> Void
     {
         guard case .student(let profile) = self.student.profile else { return }
@@ -192,8 +178,6 @@ struct StopSetupScreen: View {
         }
     }
 
-    /// Writes the stop (and, for "Same every day", the times) into the student's profile.
-    /// Returns the updated student (the sample student when nobody is signed in).
     @discardableResult
     private func saveToProfile() -> User
     {
@@ -206,7 +190,6 @@ struct StopSetupScreen: View {
            let morning = self.time(named: self.morning, in: CommuteTimes.morning),
            let evening = self.time(named: self.evening, in: CommuteTimes.evening)
         {
-            /// Mon–Fri on, Sat/Sun off (same rule as MockData.commuteSame)
             profile.commute = MockData.commuteSame(morning, evening)
         }
         else
@@ -218,8 +201,6 @@ struct StopSetupScreen: View {
         self.appState.beginSession(for: user)
         return user
     }
-
-    /// Skip Setup: finish with the student as they are now
     private func onFinish() -> Void
     {
         self.finish(as: self.student);
@@ -335,7 +316,6 @@ private struct ModeCard: View {
 
 #Preview
 {
-    /// Signed in as the MockData sample student (Aarav · home stop Rajpur Road)
     let appState = AppState()
     appState.beginSession(for: MockData.sampleStudent)
 
