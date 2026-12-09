@@ -85,6 +85,29 @@ nonisolated struct Report: Identifiable, Codable, Hashable, Sendable
         case status;
     }
     
+    init(id: ID,
+         universityId: University.ID,
+         reporterId: User.ID,
+         busId: Bus.ID,
+         tripId: Trip.ID,
+         payload: ReportPayload,
+         reportedAtStopId: Stop.ID? = nil,
+         createdAt: Date,
+         expiredAt: Date,
+         status: ReportStatus)
+    {
+        self.id = id
+        self.universityId = universityId
+        self.reporterId = reporterId
+        self.busId = busId
+        self.tripId = tripId
+        self.payload = payload
+        self.reportedAtStopId = reportedAtStopId
+        self.createdAt = createdAt
+        self.expiredAt = expiredAt
+        self.status = status
+    }
+    
     init(from decoder: Decoder) throws
     {
         let c = try decoder.container(keyedBy: CodingKeys.self);

@@ -83,15 +83,15 @@ struct AddBusInfoScreen: View {
         }
 
         return MockData.reports.filter { report in
-
             let matchesTrip = report.tripId == tripId
 
             let matchesPayload =
-                report.pyload == .destination(destination.id) ||
-                report.pyload == .confirmDestination(agrees: true)
+                report.payload == .destination(destination.id) ||
+                report.payload == .confirmDestination(agrees: true)
 
             return matchesTrip && matchesPayload
         }.count
+
     }
 
     private var waitingStop: String? {

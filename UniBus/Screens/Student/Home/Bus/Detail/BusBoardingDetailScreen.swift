@@ -127,9 +127,15 @@ struct BusBoardingDetailScreen: View
 
                     if let destination, !self.hasAnswered
                     {
-                        let agreeCount = MockData.reports.filter {
-                            $0.tripId == self.trip.id && ($0.pyload == .destination(destination.id) || $0.pyload == .confirmDestination(agrees: true))
-                        }.count;
+                        let tripId = self.trip.id
+                        let destId = destination.id
+
+                        let agreeCount = MockData.reports.count { report in
+                            report.tripId == tripId && (
+                                report.payload == .destination(destId) ||
+                                report.payload == .confirmDestination(agrees: true)
+                            )
+                        }
 
                         VStack(alignment: .leading, spacing: Spacing.md)
                         {

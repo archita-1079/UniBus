@@ -43,7 +43,7 @@ extension MockData {
                                 login: String, admin: Bool, mustChange: Bool,
                                 createdBy: Int?, active: Bool = true, since: Date) -> User {
         User(id: userId(n), university: university, name: name, email: email,
-             profile: .manager(ManagerProfile(lofinId: login, isAdmin: admin, mustChangePassword: mustChange,
+             profile: .manager(ManagerProfile(loginId: login, isAdmin: admin, mustChangePassword: mustChange,
                                               createdBy: createdBy.map { userId($0) })),
              createdAt: since, isActive: active)
     }

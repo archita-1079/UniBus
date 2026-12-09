@@ -47,7 +47,7 @@ extension MockData {
                                reporterId: userId(reporter),
                                busId: trip.busId,
                                tripId: trip.id,
-                               pyload: payload,
+                               payload: payload,
                                reportedAtStopId: stop,
                                createdAt: createdAt,
                                expiredAt: expires,
@@ -172,7 +172,7 @@ extension MockData {
         let number = busById[report.busId]?.number ?? 0
         var destination = "Unknown"
 
-        if case .destination(let stopId) = report.pyload, let named = stopById[stopId] {
+        if case .destination(let stopId) = report.payload, let named = stopById[stopId] {
             destination = named.name
         } else if let routeId = tripById[report.tripId]?.routeId,
                   let rt = routeById[routeId],
@@ -182,7 +182,7 @@ extension MockData {
         }
 
         let subtitle: String
-        switch report.pyload {
+        switch report.payload {
         case .seats(let level):                 subtitle = "Seats: \(seatLabel(level))"
         case .destination:                      subtitle = "Destination"
         case .confirmDestination(let agrees):   subtitle = agrees ? "Confirmed destination" : "Said bus goes elsewhere"

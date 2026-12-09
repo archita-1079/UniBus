@@ -81,7 +81,7 @@ struct RouteItenary: View
                             {
                                 Rectangle()
                                     .fill(AppColor.primary.opacity(0.5))
-                                    .frame(width: 2.5, height: Spacing.sm)
+                                    .frame(width: Spacing.xs, height: Spacing.sm)
                             }
                         }
                         

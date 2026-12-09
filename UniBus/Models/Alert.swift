@@ -22,7 +22,7 @@ nonisolated struct Alert: Identifiable, Codable, Hashable, Sendable
     
     let id: ID;
     
-    var king: AlertKind;
+    var kind: AlertKind;
     var title: String;
     var message: String;
     var createdAt: Date;

@@ -118,7 +118,7 @@ struct StudentSignInOTP: View
                     ForEach(0..<otpBoxes, id: \.self)
                     {
                         index in
-                        OtpBox(at: index, digits: Array(otpMessage))
+                        OtpBox(at: index, digits: digits)
                         
                     }
                 }
