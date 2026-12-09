@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		368308BD30C93BF400585492 /* Supabase in Frameworks */ = {isa = PBXBuildFile; productRef = 368308BC30C93BF400585492 /* Supabase */; };
 		36A10EE530BE941F00DFFC98 /* .gitignore in Resources */ = {isa = PBXBuildFile; fileRef = 36A10EBA30BE941F00DFFC98 /* .gitignore */; };
 /* End PBXBuildFile section */
 
@@ -28,18 +29,27 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				368308BD30C93BF400585492 /* Supabase in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		368308BB30C93BF400585492 /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
 		36AB653930B4382C001D4FC3 = {
 			isa = PBXGroup;
 			children = (
 				36AB654430B4382C001D4FC3 /* UniBus */,
 				3626FDEA30BE78AC005AED81 /* UniBus.app */,
 				36A10EBA30BE941F00DFFC98 /* .gitignore */,
+				368308BB30C93BF400585492 /* Frameworks */,
 			);
 			sourceTree = "<group>";
 		};
@@ -63,6 +73,7 @@
 			);
 			name = UniBus;
 			packageProductDependencies = (
+				368308BC30C93BF400585492 /* Supabase */,
 			);
 			productName = UniBus;
 			productReference = 3626FDEA30BE78AC005AED81 /* UniBus.app */;
@@ -92,6 +103,9 @@
 			);
 			mainGroup = 36AB653930B4382C001D4FC3;
 			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				368308B330C937B900585492 /* XCRemoteSwiftPackageReference "supabase-swift" */,
+			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 36AB653930B4382C001D4FC3;
 			projectDirPath = "";
@@ -329,6 +343,25 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		368308B330C937B900585492 /* XCRemoteSwiftPackageReference "supabase-swift" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/supabase/supabase-swift";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 2.55.0;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		368308BC30C93BF400585492 /* Supabase */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 368308B330C937B900585492 /* XCRemoteSwiftPackageReference "supabase-swift" */;
+			productName = Supabase;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = 36AB653A30B4382C001D4FC3 /* Project object */;
 }
