@@ -14,6 +14,7 @@ enum TagType
     case accent;
     case success;
     case danger;
+    case badge;
 }
 
 struct Tag: View
@@ -35,6 +36,8 @@ struct Tag: View
             return AppColor.successTint;
         case .danger:
             return AppColor.dangerTint;
+        case .badge:
+            return AppColor.accent;
         }
     }
     
@@ -52,6 +55,8 @@ struct Tag: View
             return AppColor.success;
         case .danger:
             return AppColor.danger;
+        case .badge:
+            return AppColor.textPrimary;
         }
     }
     

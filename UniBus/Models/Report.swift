@@ -52,9 +52,11 @@ struct Report: Identifiable, Codable, Hashable
 // MARK: - Contribution
 enum Badge: String, Codable, CaseIterable, Hashable
 {
-    case helper;
-    case regular;
-    case top10;
+    case helper = "Helper";
+    case regular = "Regular";
+    case top10 = "Top 10";
+    
+    
 }
 
 struct ContributionStats: Codable, Hashable
