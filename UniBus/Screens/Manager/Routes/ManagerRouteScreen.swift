@@ -95,12 +95,16 @@ struct ManagerRoutesScreen: View {
                             Image(systemName: "chevron.right")
                                 .foregroundStyle(AppColor.textSecondary);
                         }
-                        .onTapGesture
+                        NavigationLink(value: ManagerRoute.routedetail(data: route))
                         {
-                            self.router.push(.routedetail(data: route));
+                            HStack(spacing: Spacing.md)
+                            {
+                    
+                            }
+                            .padding(Spacing.md)
+                            .overlay(RoundedRectangle(cornerRadius: Radius.lg).stroke(AppColor.border));
                         }
-                        .padding(Spacing.md)
-                        .overlay(RoundedRectangle(cornerRadius: Radius.lg).stroke(AppColor.border));
+                        .buttonStyle(.plain)
                     }
                 }
             }
