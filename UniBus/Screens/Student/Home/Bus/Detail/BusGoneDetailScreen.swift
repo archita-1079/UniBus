@@ -68,12 +68,8 @@ struct BusGoneDetailScreen: View
     {
         VStack(alignment: .leading, spacing: Spacing.md)
         {
-            HStack
-            {
                 Text("Journey Expired")
                     .screenTitle();
-                Spacer()
-                CButton(text: "", type: .secondary, action: {() -> Void in}, icon: "square.and.arrow.up", fullWidth: false)            }
             
             VStack(alignment: .leading, spacing: Spacing.xs)
             {
@@ -85,9 +81,9 @@ struct BusGoneDetailScreen: View
                         Image(systemName: "checkmark")
                     }
                 Text("This trip has finished")
-                    .font(AppFont.title)
+                    .font(AppFont.headline)
                 Text("Left \(goneData.goneBusTimeStart.scheduleText) • Reached \(goneData.route.name.components(separatedBy: " ").last!) at \(goneData.goneBusTimeEnd.scheduleText)")
-                    .font(AppFont.body)
+                    .font(AppFont.caption)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .cardStyle(background: AppColor.background)
@@ -121,11 +117,23 @@ struct BusGoneDetailScreen: View
         }
         .padding(.horizontal, Spacing.md)
         .padding(.vertical, Spacing.lg)
-        
+        .toolbar {
+            ToolbarItem (placement: .topBarTrailing)
+            {
+                ShareLink(
+                    item: "This bus reached campus by \(goneData.goneBusTimeEnd.scheduleText)"
+                )
+                {
+                    Image(systemName: "square.and.arrow.up")
+                }
+                
+            }
+        }
     }
 }
 
 #Preview
 {
+    
     BusGoneDetailScreen()
 }
