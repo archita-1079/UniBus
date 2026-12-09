@@ -5,7 +5,6 @@
 //  Created by super  charge1 on 30/11/26.
 
 import SwiftUI
-
 struct BusBoardingDetailScreen: View
 {
     let trip: Trip;
@@ -42,6 +41,8 @@ struct BusBoardingDetailScreen: View
 
                 HStack
                 {
+                    Spacer();
+
                     ShareLink(item: "Bus \(bus) leaves \(pickup) about \(leavesAt)")
                     {
                         Image(systemName: "square.and.arrow.up")

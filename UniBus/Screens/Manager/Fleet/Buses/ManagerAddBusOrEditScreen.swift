@@ -49,10 +49,13 @@ struct ManagerAddBusOrEditScreen: View
 
                     Menu
                     {
-                        Button("No driver") { self.driver = nil; };
-                        ForEach(drivers)
-                        { driver in
-                            Button(driver.name) { self.driver = driver; };
+                        Picker("Driver", selection: self.$driver)
+                        {
+                            Text("No driver").tag(Driver?.none);
+                            ForEach(drivers)
+                            { driver in
+                                Text(driver.name).tag(Driver?.some(driver));
+                            }
                         }
                     } label: {
                         HStack(spacing: Spacing.md)
@@ -88,6 +91,11 @@ struct ManagerAddBusOrEditScreen: View
                 .disabled(Int(self.number) == nil || self.registration.trimmingCharacters(in: .whitespaces).isEmpty);
         }
         .padding(Spacing.lg)
-        .background(AppColor.surface.ignoresSafeArea());
+        .background(AppColor.surface.ignoresSafeArea())
+        .navigationBarBackButtonHidden(true);
     }
+}
+
+#Preview {
+    ManagerAddBusOrEditScreen(type: .add)
 }
