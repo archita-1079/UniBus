@@ -97,7 +97,7 @@ struct StudentHomeScreen: View
             
             Section
             {
-                NavigationLink(value: StudentRoute.busboarding)
+                NavigationLink(value: StudentRoute.busboarding(trip: MockData.todayTrips.first!))
                 {
                     BusCard(busNumber: 14, busStatus: .boarding, route: "Rajpur Road -> Campus")
                 }

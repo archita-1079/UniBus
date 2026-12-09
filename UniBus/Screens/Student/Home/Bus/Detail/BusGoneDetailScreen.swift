@@ -87,7 +87,6 @@ struct BusGoneDetailScreen: View
                 Text("This trip has finished")
                     .font(AppFont.title)
                 Text("Left \(goneData.goneBusTimeStart.scheduleText) • Reached \(goneData.route.name.components(separatedBy: " ").last!) at \(goneData.goneBusTimeEnd.scheduleText)")
-                    .font(AppFont.body)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .cardStyle(background: AppColor.background)

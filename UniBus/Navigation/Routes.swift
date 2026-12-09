@@ -30,7 +30,7 @@ enum StudentRoute: Hashable
     
     /// Bus Detail Screens
     case busontheway;
-    case busboarding;
+    case busboarding(trip: Trip);
     case busgone;
     
     case alert;

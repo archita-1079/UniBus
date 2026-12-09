@@ -40,8 +40,8 @@ struct StudentTabView: View
                 //        SharingBusScreen()
         case .busontheway:
             BusOnTheWayDetailScreen()
-                //    case .busboarding:
-                //        BusBoardingDetailScreen()
+        case .busboarding(let trip):
+            BusBoardingDetailScreen(trip: trip)
         case .busgone:
             BusGoneDetailScreen()
         case .alert:
