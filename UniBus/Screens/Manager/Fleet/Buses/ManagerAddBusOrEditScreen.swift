@@ -35,67 +35,64 @@ struct ManagerAddBusOrEditScreen: View
             Text((.add == self.type ? "Add" : "Edit") + " Bus")
                 .screenTitle();
 
-            ScrollView
+            CTextField(title: "Bus number*", placeholder: "24", isSecure: false, text: self.$number, keyboardType: .numberPad, icon: "bus");
+            CTextField(title: "Registration number*", placeholder: "UK07 JK 7788", isSecure: false, text: self.$registration, keyboardType: .asciiCapable);
+            CTextField(title: "Model", placeholder: "Tata Starbus", isSecure: false, text: self.$model);
+
+            Text("Driver")
+                .font(AppFont.caption)
+                .foregroundStyle(AppColor.textSecondary);
+
+            Menu
             {
-                VStack(alignment: .leading, spacing: Spacing.lg)
+                Picker("Driver", selection: self.$driver)
                 {
-                    CTextField(title: "Bus number*", placeholder: "24", isSecure: false, text: self.$number, keyboardType: .numberPad, icon: "bus");
-                    CTextField(title: "Registration number*", placeholder: "UK07 JK 7788", isSecure: false, text: self.$registration, keyboardType: .asciiCapable);
-                    CTextField(title: "Model", placeholder: "Tata Starbus", isSecure: false, text: self.$model);
-
-                    Text("Driver")
-                        .font(AppFont.caption)
-                        .foregroundStyle(AppColor.textSecondary);
-
-                    Menu
-                    {
-                        Picker("Driver", selection: self.$driver)
-                        {
-                            Text("No driver").tag(Driver?.none);
-                            ForEach(drivers)
-                            { driver in
-                                Text(driver.name).tag(Driver?.some(driver));
-                            }
-                        }
-                    } label: {
-                        HStack(spacing: Spacing.md)
-                        {
-                            Image(systemName: "person")
-                                .foregroundStyle(AppColor.primary);
-                            Text(self.driver?.name ?? "Select driver")
-                                .foregroundStyle(self.driver == nil ? AppColor.textSecondary : AppColor.textPrimary);
-                            Spacer();
-                            Image(systemName: "chevron.down")
-                                .foregroundStyle(AppColor.textSecondary);
-                        }
-                        .font(AppFont.body)
-                        .padding(Spacing.lg)
-                        .background(AppColor.background, in: RoundedRectangle(cornerRadius: Radius.lg));
+                    Text("No driver").tag(Driver?.none);
+                    ForEach(drivers)
+                    { driver in
+                        Text(driver.name).tag(Driver?.some(driver));
                     }
-
-                    Text("PICKUP SPOT · OPTIONAL")
-                        .font(AppFont.captionStrong)
-                        .foregroundStyle(AppColor.textSecondary);
-
-                    ScrollView(.horizontal)
-                    {
-                        ChoicePills(options: pickupSpots, title: { $0.name }, selection: self.$pickupSpot);
-                    }
-                    .scrollIndicators(.hidden);
                 }
+            } label: {
+                HStack(spacing: Spacing.md)
+                {
+                    Image(systemName: "person")
+                        .foregroundStyle(AppColor.primary);
+                    Text(self.driver?.name ?? "Select driver")
+                        .foregroundStyle(self.driver == nil ? AppColor.textSecondary : AppColor.textPrimary);
+                    Spacer();
+                    Image(systemName: "chevron.down")
+                        .foregroundStyle(AppColor.textSecondary);
+                }
+                .frame(maxWidth: .infinity)
+                .font(AppFont.body)
+                .padding(Spacing.lg)
+                .background(AppColor.background, in: RoundedRectangle(cornerRadius: Radius.lg));
             }
-            .scrollIndicators(.hidden)
-            .scrollDismissesKeyboard(.interactively);
+
+            Text("PICKUP SPOT · OPTIONAL")
+                .font(AppFont.captionStrong)
+                .foregroundStyle(AppColor.textSecondary);
+
+            ScrollView(.horizontal)
+            {
+                ChoicePills(options: pickupSpots, title: { $0.name }, selection: self.$pickupSpot);
+            }
+            .scrollIndicators(.hidden);
+
+            Spacer();
 
             CButton(text: "Save bus", type: .primary, action: { () -> Void in self.dismiss() })
                 .disabled(Int(self.number) == nil || self.registration.trimmingCharacters(in: .whitespaces).isEmpty);
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .padding(Spacing.lg)
         .background(AppColor.surface.ignoresSafeArea())
         .navigationBarBackButtonHidden(true);
     }
 }
 
-#Preview {
-    ManagerAddBusOrEditScreen(type: .add)
+#Preview
+{
+    ManagerAddBusOrEditScreen(type: .add);
 }

@@ -31,22 +31,26 @@ struct ManagerSettingsScreen: View
     
     var body: some View
     {
-            VStack(alignment: .leading, spacing: Spacing.md)
+        VStack(alignment: .leading, spacing: Spacing.md)
+        {
+            Text("Settings")
+                .screenTitle();
+            
+            ScrollView(showsIndicators: false)
             {
-                Text("Settings")
-                    .screenTitle();
-                
-                ScrollView(showsIndicators: false)
+                VStack(alignment: .leading, spacing: Spacing.md)
                 {
-                    VStack(alignment: .leading, spacing: Spacing.md)
+                    Text("PRIVACY AND SECURITY")
+                        .font(AppFont.captionStrong)
+                        .foregroundStyle(AppColor.textSecondary);
+                    Button
                     {
-                        Text("PRIVACY AND SECURITY")
-                            .font(AppFont.captionStrong)
-                            .foregroundStyle(AppColor.textSecondary);
-                        Button
+                        
+                    } label: {            NavigationLink
                         {
-                            
+                            ManagerChangePasswordScreen();
                         } label: {
+                            
                             HStack(spacing: Spacing.md)
                             {
                                 Image(systemName: "lock")
@@ -84,6 +88,7 @@ struct ManagerSettingsScreen: View
                                         .font(AppFont.captionStrong)
                                     
                                 }
+                                
                             }
                             .background(AppColor.primaryTint)
                             .cornerRadius(Radius.xl)
@@ -173,24 +178,25 @@ struct ManagerSettingsScreen: View
                         Spacer();
                     }
                 }
-        }
-        .alert("Log Out", isPresented: self.$showLogoutAlert)
-        {
-            Button("Log Out", role: .destructive)
-            {
-                self.router.popToRoot()
-                self.appState.signOut()
-                
-                self.showLogoutAlert = false
             }
-            Button("Cancel",role: .cancel)
+            .alert("Log Out", isPresented: self.$showLogoutAlert)
             {
-                self.showLogoutAlert = false
+                Button("Log Out", role: .destructive)
+                {
+                    self.router.popToRoot()
+                    self.appState.signOut()
+                    
+                    self.showLogoutAlert = false
+                }
+                Button("Cancel",role: .cancel)
+                {
+                    self.showLogoutAlert = false
+                }
             }
+            .padding(Spacing.lg)
+            .foregroundStyle(AppColor.textPrimary)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background(AppColor.background.ignoresSafeArea())
         }
-        .padding(Spacing.lg)
-        .foregroundStyle(AppColor.textPrimary)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(AppColor.background.ignoresSafeArea())
     }
 }
