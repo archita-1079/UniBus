@@ -4,13 +4,12 @@
 //
 //  Created by Super Charge 1 on 04/12/26.
 //
-
 import SwiftUI
 
 struct ManagerSettingsScreen: View
 {
-    @Environment(AppState.self) private var appState;
-    
+    @Environment(AppState.self)
+    private var appState;
     @Environment(Router<ManagerRoute>.self)
     private var router;
     
@@ -225,24 +224,35 @@ struct ManagerSettingsScreen: View
                         Spacer();
                     }
                 }
+                .foregroundStyle(AppColor.danger)
+                .cardStyle(padding: Spacing.md);
+            }
+
+            Spacer();
         }
         .alert("Log Out", isPresented: self.$showLogoutAlert)
         {
             Button("Log Out", role: .destructive)
             {
-                self.router.popToRoot()
-                self.appState.signOut()
-                
-                self.showLogoutAlert = false
+                self.router.popToRoot();
+                self.appState.signOut();
             }
-            Button("Cancel",role: .cancel)
-            {
-                self.showLogoutAlert = false
-            }
+            Button("Cancel", role: .cancel) { }
         }
         .padding(Spacing.lg)
         .foregroundStyle(AppColor.textPrimary)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .background(AppColor.background.ignoresSafeArea())
+        .toolbar(.hidden, for: .navigationBar);
     }
+}
+
+#Preview
+{
+    NavigationStack
+    {
+        ManagerSettingsScreen()
+    }
+    .environment(AppState())
+    .environment(Router<ManagerRoute>());
 }

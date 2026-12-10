@@ -4,6 +4,7 @@
 //
 //  Created by super  charge1 on 30/11/26.
 
+
 import SwiftUI
 
 struct ManagerRoutesScreen: View {
@@ -105,10 +106,20 @@ struct ManagerRoutesScreen: View {
                         .cardStyle()
                     }
                 }
+                .frame(maxWidth: .infinity, alignment: .leading);
             }
             .padding(Spacing.lg)
         }
         .foregroundStyle(AppColor.textPrimary)
-        .toolbar(.hidden, for: .navigationBar)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .toolbar(.hidden, for: .navigationBar);
+    }
+}
+
+#Preview
+{
+    NavigationStack
+    {
+        ManagerRoutesScreen()
     }
 }

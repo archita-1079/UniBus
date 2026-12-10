@@ -5,6 +5,7 @@
 //  Created by super  charge1 on 30/11/26.
 
 import SwiftUI
+
 struct BusBoardingDetailScreen: View
 {
     let trip: Trip;
@@ -32,142 +33,128 @@ struct BusBoardingDetailScreen: View
         let myStopId: Stop.ID? = if case .student(let profile) = (self.appState.user ?? MockData.sampleStudent).profile { profile.homeStopID } else { nil };
         let leavesAt = self.trip.scheduledDeparture.formatted(date: .omitted, time: .shortened);
 
-        VStack(spacing: Spacing.md)
+        VStack(alignment: .leading, spacing: Spacing.md)
         {
             Text("Bus \(bus)")
                 .screenTitle();
 
-            ScrollView
+            VStack(alignment: .leading, spacing: Spacing.xs)
             {
-                VStack(alignment: .leading, spacing: Spacing.lg)
-                {
-                    VStack(alignment: .leading, spacing: Spacing.xs)
-                    {
-                        Text("Boarding now")
-                            .font(AppFont.captionStrong)
-                            .opacity(0.7);
-                        Text("Leaves about \(leavesAt)")
-                            .font(.system(size: 28, weight: .bold))
-                            .minimumScaleFactor(0.8)
-                            .lineLimit(1);
-                    }
+                Text("Boarding now")
+                    .font(AppFont.captionStrong)
+                    .opacity(0.7);
+                Text("Leaves about \(leavesAt)")
+                    .font(.system(size: 28, weight: .bold))
+                    .minimumScaleFactor(0.8)
+                    .lineLimit(1);
+            }
+            .foregroundStyle(AppColor.navy)
+            .padding(Spacing.lg)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(AppColor.accent.opacity(0.35), in: RoundedRectangle(cornerRadius: Radius.xl));
+
+            HStack(spacing: Spacing.md)
+            {
+                Image(systemName: "mappin.and.ellipse")
+                    .font(.system(size: 16, weight: .semibold))
                     .foregroundStyle(AppColor.navy)
-                    .padding(Spacing.lg)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(AppColor.accent.opacity(0.35), in: RoundedRectangle(cornerRadius: Radius.xl));
+                    .frame(width: 44, height: 44)
+                    .background(AppColor.accent, in: Circle());
+                Text("Pickup spot · \(pickup)")
+                    .font(AppFont.bodyStrong);
+                Spacer();
+                Image(systemName: "figure.walk")
+                    .foregroundStyle(AppColor.primary);
+            }
+            .padding(Spacing.md)
+            .overlay(RoundedRectangle(cornerRadius: Radius.lg).stroke(AppColor.border));
 
-                    HStack(spacing: Spacing.md)
+            ForEach(Array(stops.enumerated()), id: \.element.stopId)
+            { index, stop in
+                let isBoarding = index == 0;
+                let isMine = stop.stopId == myStopId;
+                let name = MockData.stopById[stop.stopId]?.name ?? "Unknown stop";
+                let time = self.trip.scheduledDeparture.addingTimeInterval(Double(stop.offsetMinutes) * 60).formatted(date: .omitted, time: .shortened);
+
+                HStack(spacing: Spacing.md)
+                {
+                    Circle()
+                        .fill(isBoarding ? AppColor.accent : (isMine ? AppColor.primary : .clear))
+                        .overlay(Circle().stroke(isBoarding ? AppColor.navy : (isMine ? .clear : AppColor.textSecondary), lineWidth: isBoarding ? 2 : 1.5))
+                        .frame(width: isBoarding || isMine ? 16 : 10, height: isBoarding || isMine ? 16 : 10)
+                        .frame(width: 18);
+                    Text(isBoarding ? "Board here · \(name)" : name)
+                        .font(isBoarding || isMine ? AppFont.bodyStrong : AppFont.body);
+                    Spacer();
+                    if isMine
                     {
-                        Image(systemName: "mappin.and.ellipse")
-                            .font(.system(size: 16, weight: .semibold))
-                            .foregroundStyle(AppColor.navy)
-                            .frame(width: 44, height: 44)
-                            .background(AppColor.accent, in: Circle());
-                        Text("Pickup spot · \(pickup)")
-                            .font(AppFont.bodyStrong);
-                        Spacer();
-                        Image(systemName: "figure.walk")
-                            .foregroundStyle(AppColor.primary);
+                        Text("Your stop")
+                            .font(AppFont.captionStrong)
+                            .foregroundStyle(AppColor.surface)
+                            .padding(.horizontal, Spacing.sm)
+                            .padding(.vertical, Spacing.xs)
+                            .background(AppColor.primary, in: Capsule());
                     }
-                    .padding(Spacing.md)
-                    .overlay(RoundedRectangle(cornerRadius: Radius.lg).stroke(AppColor.border));
-
-                    VStack(spacing: Spacing.md)
-                    {
-                        ForEach(Array(stops.enumerated()), id: \.element.stopId)
-                        { index, stop in
-                            let isBoarding = index == 0;
-                            let isMine = stop.stopId == myStopId;
-                            let name = MockData.stopById[stop.stopId]?.name ?? "Unknown stop";
-                            let time = self.trip.scheduledDeparture.addingTimeInterval(Double(stop.offsetMinutes) * 60).formatted(date: .omitted, time: .shortened);
-
-                            HStack(spacing: Spacing.md)
-                            {
-                                Circle()
-                                    .fill(isBoarding ? AppColor.accent : (isMine ? AppColor.primary : .clear))
-                                    .overlay(Circle().stroke(isBoarding ? AppColor.navy : (isMine ? .clear : AppColor.textSecondary), lineWidth: isBoarding ? 2 : 1.5))
-                                    .frame(width: isBoarding || isMine ? 16 : 10, height: isBoarding || isMine ? 16 : 10)
-                                    .frame(width: 18);
-                                Text(isBoarding ? "Board here · \(name)" : name)
-                                    .font(isBoarding || isMine ? AppFont.bodyStrong : AppFont.body);
-                                Spacer();
-                                if isMine
-                                {
-                                    Text("Your stop")
-                                        .font(AppFont.captionStrong)
-                                        .foregroundStyle(AppColor.surface)
-                                        .padding(.horizontal, Spacing.sm)
-                                        .padding(.vertical, Spacing.xs)
-                                        .background(AppColor.primary, in: Capsule());
-                                }
-                                Text(isBoarding ? time : "~\(time)")
-                                    .font(AppFont.body)
-                                    .foregroundStyle(AppColor.textSecondary)
-                                    .monospacedDigit();
-                            }
-                        }
-                    }
-
-                    VStack(alignment: .leading, spacing: Spacing.sm)
-                    {
-                        HStack
-                        {
-                            Text("Seats")
-                                .font(AppFont.headline);
-                            Spacer();
-                            if let date = self.trip.seatLevelUpdatedAt
-                            {
-                                Text(RelativeDateTimeFormatter().localizedString(for: date, relativeTo: MockClock.now))
-                                    .font(AppFont.caption)
-                                    .foregroundStyle(AppColor.textSecondary);
-                            }
-                        }
-                        ChoicePills(options: Capacity.allCases, title: { $0.label }, selection: self.$seats);
-                    }
-
-                    if let destination, !self.hasAnswered
-                    {
-                        let tripId = self.trip.id
-                        let destId = destination.id
-
-                        let agreeCount = MockData.reports.count { report in
-                            report.tripId == tripId && (
-                                report.payload == .destination(destId) ||
-                                report.payload == .confirmDestination(agrees: true)
-                            )
-                        }
-
-                        VStack(alignment: .leading, spacing: Spacing.md)
-                        {
-                            VStack(alignment: .leading, spacing: 2)
-                            {
-                                Text("Heading to \(destination.name)?")
-                                    .font(AppFont.headline);
-                                Text("\(agreeCount) students agree")
-                                    .font(AppFont.caption)
-                                    .foregroundStyle(AppColor.textSecondary);
-                            }
-
-                            HStack(spacing: Spacing.sm)
-                            {
-                                CButton(text: "Yes", type: .primary, action: { () -> Void in self.hasAnswered = true });
-                                Button("No, elsewhere") { self.hasAnswered = true; }
-                                    .font(AppFont.headline)
-                                    .padding(Spacing.lg)
-                                    .frame(maxWidth: .infinity)
-                                    .background(AppColor.surface, in: RoundedRectangle(cornerRadius: Radius.lg))
-                                    .overlay(RoundedRectangle(cornerRadius: Radius.lg).stroke(AppColor.border))
-                                    .buttonStyle(.plain);
-                            }
-                        }
-                        .padding(Spacing.lg)
-                        .background(AppColor.accent.opacity(0.12), in: RoundedRectangle(cornerRadius: Radius.xl))
-                        .overlay(RoundedRectangle(cornerRadius: Radius.xl).stroke(AppColor.accent.opacity(0.5)));
-                    }
+                    Text(isBoarding ? time : "~\(time)")
+                        .font(AppFont.body)
+                        .foregroundStyle(AppColor.textSecondary)
+                        .monospacedDigit();
                 }
             }
-            .scrollIndicators(.hidden);
+
+            HStack
+            {
+                Text("Seats")
+                    .font(AppFont.headline);
+                Spacer();
+                if let date = self.trip.seatLevelUpdatedAt
+                {
+                    Text(RelativeDateTimeFormatter().localizedString(for: date, relativeTo: MockClock.now))
+                        .font(AppFont.caption)
+                        .foregroundStyle(AppColor.textSecondary);
+                }
+            }
+
+            ChoicePills(options: Capacity.allCases, title: { $0.label }, selection: self.$seats);
+
+            if let destination, !self.hasAnswered
+            {
+                let agreeCount = MockData.reports.count
+                { report in
+                    report.tripId == self.trip.id && (report.payload == .destination(destination.id) || report.payload == .confirmDestination(agrees: true))
+                };
+
+                VStack(alignment: .leading, spacing: Spacing.md)
+                {
+                    VStack(alignment: .leading, spacing: 2)
+                    {
+                        Text("Heading to \(destination.name)?")
+                            .font(AppFont.headline);
+                        Text("\(agreeCount) students agree")
+                            .font(AppFont.caption)
+                            .foregroundStyle(AppColor.textSecondary);
+                    }
+
+                    HStack(spacing: Spacing.sm)
+                    {
+                        CButton(text: "Yes", type: .primary, action: { () -> Void in self.hasAnswered = true });
+                        Button("No, elsewhere") { self.hasAnswered = true; }
+                            .font(AppFont.headline)
+                            .padding(Spacing.lg)
+                            .frame(maxWidth: .infinity)
+                            .background(AppColor.surface, in: RoundedRectangle(cornerRadius: Radius.lg))
+                            .overlay(RoundedRectangle(cornerRadius: Radius.lg).stroke(AppColor.border))
+                            .buttonStyle(.plain);
+                    }
+                }
+                .padding(Spacing.lg)
+                .background(AppColor.accent.opacity(0.12), in: RoundedRectangle(cornerRadius: Radius.xl))
+                .overlay(RoundedRectangle(cornerRadius: Radius.xl).stroke(AppColor.accent.opacity(0.5)));
+            }
+
+            Spacer();
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .toolbar
         {
             ToolbarItem(placement: .topBarTrailing)
