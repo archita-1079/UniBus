@@ -43,7 +43,7 @@ struct ManagerRoutesScreen: View {
                     NavigationLink(value: ManagerRoute.addoreditroute(type: .add)) {
                         
                         Image(systemName: "plus")
-                            .font(.system(size: 18, weight: .semibold))
+                            .font(AppFont.headline)
                             .foregroundStyle(AppColor.navy)
                             .frame(width: 48, height: 48)
                             .background(AppColor.accent, in: RoundedRectangle(cornerRadius: Radius.lg))
@@ -79,7 +79,7 @@ struct ManagerRoutesScreen: View {
                             
                             VStack(alignment: .leading, spacing: 2)
                             {
-                                Text("\(stops.first ?? "?") → \(stops.last ?? "?")")
+                                Text("\(route.name)")
                                     .font(AppFont.headline);
                                 Text("\(stops.count) stops")
                                     .font(AppFont.caption)
@@ -96,18 +96,13 @@ struct ManagerRoutesScreen: View {
                                 .background(isActive ? AppColor.successTint : AppColor.background, in: Capsule());
                             
                             Image(systemName: "chevron.right")
+                                .font(AppFont.caption)
                                 .foregroundStyle(AppColor.textSecondary);
                         }
-                        NavigationLink(value: ManagerRoute.routedetail(data: route))
-                        {
-                            HStack(spacing: Spacing.md)
-                            {
-                    
-                            }
-                            .padding(Spacing.md)
-                            .overlay(RoundedRectangle(cornerRadius: Radius.lg).stroke(AppColor.border));
+                        .onTapGesture {
+                            self.router.push(.routedetail(data: route))
                         }
-                        .buttonStyle(.plain)
+                        .cardStyle()
                     }
                 }
             }

@@ -65,7 +65,7 @@ struct BusOnTheWayDetailScreen: View
             }
             .cardStyle()
             
-            RouteMap(route: data.route)
+            RouteMap(route: data.route, isInteractive: true)
             
             let simulatedDeparture = Date.now.addingTimeInterval(-33 * 60)
             RouteItenary(

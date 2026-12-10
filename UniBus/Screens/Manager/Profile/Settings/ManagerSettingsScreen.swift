@@ -23,11 +23,13 @@ struct ManagerSettingsScreen: View
     @State
     private var seatReportExpire: Int = 10
     @State
-    private var destinationReportExpire: Int = 1
+    private var destinationReportExpire: Int = 30
     @State
     private var flagRouteReport: Int = 1
     
     let seatTime = [10,15,20,25,30,35,40,45,50,55]
+    let destinationTime = [30,60,90,120,155]
+    let falseNumber = [1,2,3,4,5,6,7,8,9,10]
     
     var body: some View
     {
@@ -74,19 +76,28 @@ struct ManagerSettingsScreen: View
                                 .font(AppFont.headline);
                             Spacer();
                             
-                            Picker("",selection: $seatReportExpire)
+                            Menu
                             {
-                                ForEach(seatTime, id: \.self)
+                                Picker("",selection: $seatReportExpire)
                                 {
-                                    time in
-                                    Text("\(time) min")
-                                        .tag(time)
-                                        .font(AppFont.captionStrong)
-                                    
+                                    ForEach(seatTime, id: \.self)
+                                    {
+                                        time in
+                                        Text("\(time) min")
+                                    }
                                 }
+                            } label: {
+                                HStack(spacing: 0)
+                                {
+                                    Tag(text: "\(seatReportExpire) min",type: .secondary)
+                                    Image(systemName: "chevron.up.chevron.down")
+                                        .font(AppFont.captionStrong)
+                                        .foregroundColor(AppColor.primary)
+                                }
+                                .padding(.trailing, Spacing.md)
+                                .background(AppColor.primaryTint)
+                                .cornerRadius(Radius.xl)
                             }
-                            .background(AppColor.primaryTint)
-                            .cornerRadius(Radius.xl)
                             
                         }
                         .cardStyle(padding: Spacing.lg);
@@ -96,12 +107,37 @@ struct ManagerSettingsScreen: View
                             Text("Destination reports expire after")
                                 .font(AppFont.headline);
                             Spacer();
-                            Text("2 hours")
-                                .font(AppFont.captionStrong)
-                                .foregroundStyle(AppColor.primary)
-                                .padding(.horizontal, Spacing.md)
-                                .padding(.vertical, Spacing.xs)
-                                .background(AppColor.primaryTint, in: Capsule());
+                            Menu
+                            {
+                                Picker("",selection: $destinationReportExpire)
+                                {
+                                    ForEach(destinationTime, id: \.self)
+                                    {
+                                        time in
+                                        Text("\(time) min")
+                                    }
+                                }
+                            } label: {
+                                HStack(spacing: 0)
+                                {
+                                    var time: String {
+                                        
+                                        if destinationReportExpire >= 60
+                                        {
+                                            return "\(Double(destinationReportExpire)/60.0) hour"
+                                        }
+                                        
+                                        return "\(self.destinationReportExpire) min"
+                                    }
+                                    Tag(text: time,type: .secondary)
+                                    Image(systemName: "chevron.up.chevron.down")
+                                        .font(AppFont.captionStrong)
+                                        .foregroundColor(AppColor.primary)
+                                }
+                                .padding(.trailing, Spacing.md)
+                                .background(AppColor.primaryTint)
+                                .cornerRadius(Radius.xl)
+                            }
                         }
                         .cardStyle(padding: Spacing.lg);
                         
@@ -114,12 +150,28 @@ struct ManagerSettingsScreen: View
                             Text("Flag route mismatch at")
                                 .font(AppFont.headline);
                             Spacer();
-                            Text("3 false reports")
-                                .font(AppFont.captionStrong)
-                                .foregroundStyle(AppColor.primary)
-                                .padding(.horizontal, Spacing.md)
-                                .padding(.vertical, Spacing.xs)
-                                .background(AppColor.primaryTint, in: Capsule());
+                            Menu
+                            {
+                                Picker("",selection: $flagRouteReport)
+                                {
+                                    ForEach(falseNumber, id: \.self)
+                                    {
+                                        number in
+                                        Text("\(number)")
+                                    }
+                                }
+                            } label: {
+                                HStack(spacing: 0)
+                                {
+                                    Tag(text: "\(flagRouteReport) false reports",type: .secondary)
+                                    Image(systemName: "chevron.up.chevron.down")
+                                        .font(AppFont.captionStrong)
+                                        .foregroundColor(AppColor.primary)
+                                }
+                                .padding(.trailing, Spacing.md)
+                                .background(AppColor.primaryTint)
+                                .cornerRadius(Radius.xl)
+                            }
                         }
                         .cardStyle(padding: Spacing.lg);
                         

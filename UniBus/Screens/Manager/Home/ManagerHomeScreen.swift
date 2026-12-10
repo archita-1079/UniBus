@@ -68,6 +68,8 @@ struct ConflictBanner: View
 
 struct ScheduleCard: View
 {
+    @State
+    private var showSheet: Bool = false
     
     let data: ScheduleData;
     
@@ -103,10 +105,11 @@ struct ScheduleCard: View
                     }
                     
                     Button(action: {
-                        
+                        self.showSheet = true
                     }) {
                         Image(systemName: "plus")
-                            .foregroundStyle(AppColor.textPrimary)
+                            .font(AppFont.caption)
+                            .foregroundStyle(AppColor.textSecondary)
                             .padding(.horizontal, Spacing.sm)
                             .padding(.vertical, Spacing.xs)
                             .overlay
@@ -132,6 +135,10 @@ struct ScheduleCard: View
                 .background(AppColor.dangerTint)
                 .cornerRadius(Radius.md)
             }
+        }
+        .sheet(isPresented: $showSheet )
+        {
+            Text(self.data.routeName)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .cardStyle(border: self.data.hasIssue ? AppColor.danger : AppColor.border);
