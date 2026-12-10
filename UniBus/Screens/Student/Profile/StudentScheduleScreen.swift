@@ -11,7 +11,7 @@ struct StudentScheduleScreen: View
 {
     
     @Environment(AppState.self) private var appState;
-    @Environment(Router<AuthRoute>.self) private var router;
+    @Environment(Router<StudentRoute>.self) private var router;
     
     @State
     private var days: [DayCommute];
@@ -56,7 +56,7 @@ struct StudentScheduleScreen: View
             Text("My Schedule")
                 .screenTitle();
 
-            ScrollView
+            ScrollView(showsIndicators: false)
             {
                 VStack(spacing: Spacing.sm)
                 {
@@ -215,5 +215,5 @@ struct StudentScheduleScreen: View
 
     return StudentScheduleScreen()
         .environment(appState)
-        .environment(Router<AuthRoute>());
+        .environment(Router<StudentRoute>());
 }

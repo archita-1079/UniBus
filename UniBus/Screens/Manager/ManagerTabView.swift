@@ -85,4 +85,5 @@ struct ManagerTabView: View
 #Preview
 {
     ManagerTabView()
+        .environment(AppState())
 }

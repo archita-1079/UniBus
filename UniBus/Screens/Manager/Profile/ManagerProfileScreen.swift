@@ -9,6 +9,9 @@ import SwiftUI
 
 struct ManagerProfileScreen: View
 {
+    @Environment(Router<ManagerRoute>.self)
+    private var router;
+    
     var body: some View
     {
         VStack(spacing: Spacing.md)
@@ -151,21 +154,13 @@ struct ManagerProfileScreen: View
             {
                 
                 Button(action: {
-                    
+                    self.router.push(.settings);
                 }) {
-                    NavigationLink(value: ManagerRoute.settings)
-                    {
-                        Image(systemName: "gear");
-                    }
+                    Image(systemName: "gear");
                 }
             }
         }
         .padding(Spacing.lg)
         .background(AppColor.background);
     }
-}
-
-#Preview
-{
-    ManagerProfileScreen();
 }

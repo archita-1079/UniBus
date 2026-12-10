@@ -9,8 +9,13 @@ import SwiftUI
 
 struct StudentProfileScreen: View
 {
+    @Environment(AppState.self)
+    private var appState;
     @Environment(Router<StudentRoute>.self)
     private var router;
+    
+    @State
+    private var showLogoutAlert: Bool = false
     
     var body: some View
     {
@@ -92,16 +97,34 @@ struct StudentProfileScreen: View
                 icon: "rectangle.portrait.and.arrow.forward",
                 title: "Logout",
                 type: .danger
-            );
+            )
+            .onTapGesture {
+                self.showLogoutAlert = true
+            };
             
             Spacer();
+        }
+        .alert("Log Out", isPresented: self.$showLogoutAlert)
+        {
+            Button("Log Out", role: .destructive)
+            {
+                self.router.popToRoot()
+                self.appState.signOut()
+                
+                self.showLogoutAlert = false
+            }
+            Button("Cancel",role: .cancel)
+            {
+                self.showLogoutAlert = false
+            }
         }
         .padding(Spacing.lg)
         .background(AppColor.background);
     }
 }
 
-#Preview
-{
-    StudentProfileScreen();
-}
+//#Preview
+//{
+//    StudentProfileScreen()
+//        .environment(Router<StudentRoute>());
+//}
